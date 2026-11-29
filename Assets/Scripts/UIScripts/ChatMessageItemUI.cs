@@ -61,4 +61,39 @@ public class ChatMessageItemUI : MonoBehaviour
             _rootLayout.padding = pad;
         }
     }
+
+    /// <summary>
+    /// 将当前消息节点直接转换为紧凑型“xxx 撤回了一条消息”系统提示行
+    /// </summary>
+    public void SetupAsRecalled(CharacterProfileSO profile)
+    {
+        if (avatarGroup != null) avatarGroup.SetActive(false);
+        if (headerRow != null) headerRow.SetActive(false);
+
+        if (leftColumnLayout != null)
+            leftColumnLayout.minHeight = 0f;
+
+        if (_rootLayout != null)
+        {
+            RectOffset pad = _rootLayout.padding;
+            pad.top = Mathf.RoundToInt(compactTopPadding);
+            _rootLayout.padding = pad;
+        }
+
+        if (txtMessageBody != null)
+        {
+            string namePart = "Someone";
+            if (profile != null)
+            {
+                string hex = ColorUtility.ToHtmlStringRGB(profile.nameColor);
+                namePart = $"<color=#{hex}><b>{profile.displayName}</b></color>";
+            }
+
+            string suffix = LocalizationManager.CurrentLanguage == GameLanguage.EN
+                ? " recalled a message"
+                : " 撤回了一条消息";
+
+            txtMessageBody.text = $"<color=#FFFFFF73>{namePart}{suffix}</color>";
+        }
+    }
 }

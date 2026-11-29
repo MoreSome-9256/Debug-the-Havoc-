@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   characterId: xp
   displayName: X;3wacdP
-  avatarSprite: {fileID: 0}
+  displayNameEn: 
+  avatarSprite: {fileID: 21300000, guid: 8d5d9ec0720cfd2419350e828088921e, type: 3}
   nameColor: {r: 0.2509804, g: 0.39607847, b: 1, a: 1}
   shadowColor: {r: 0.25, g: 0.3945294, b: 1, a: 1}

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   characterId: nyx
   displayName: not_your_X
-  avatarSprite: {fileID: 0}
+  displayNameEn: 
+  avatarSprite: {fileID: 21300000, guid: 9cf9021355d75c94fa6c0ce281d2aa0f, type: 3}
   nameColor: {r: 0.8000001, g: 0.3254902, b: 1, a: 1}
   shadowColor: {r: 0.80048275, g: 0.3254717, b: 1, a: 1}

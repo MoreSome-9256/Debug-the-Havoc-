@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   characterId: l6
   displayName: LennoSix
-  avatarSprite: {fileID: 0}
+  displayNameEn: 
+  avatarSprite: {fileID: 21300000, guid: 9a7dd13ec446fa441bf288ae68dcf6df, type: 3}
   nameColor: {r: 0.37647063, g: 0.92549026, b: 0.31764707, a: 1}
   shadowColor: {r: 0.37666842, g: 0.9245283, b: 0.31835172, a: 1}

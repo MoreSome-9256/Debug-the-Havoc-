@@ -154,23 +154,40 @@ public class ChatMessageFeedController : MonoBehaviour
     }
 
     /// <summary>
-    /// 撤回指定 messageId 的消息
+    /// 撤回指定 messageId 的消息（实时转换为紧凑系统提示行）
     /// </summary>
     public void RecallMessage(string messageId)
     {
         if (string.IsNullOrEmpty(messageId)) return;
 
-        // 更新存档记录状态
+        ChatMessageRecord targetRecord = null;
+
+        // 1. 更新存档记录状态
         if (SaveManager.CurrentSave != null)
         {
-            var savedMsg = SaveManager.CurrentSave.chatHistory.Find(m => m.messageId == messageId);
-            if (savedMsg != null) savedMsg.isRecalled = true;
+            targetRecord = SaveManager.CurrentSave.chatHistory.Find(m => m.messageId == messageId);
+            if (targetRecord != null) targetRecord.isRecalled = true;
         }
 
-        // 若该气泡正在当前画面上显示，直接就地刷新文本
+        // 2. 若该气泡正在当前画面上显示，直接就地转换为“xxx 撤回了一条消息”
         if (_activeItemViews.TryGetValue(messageId, out var itemUI) && itemUI != null)
         {
-            itemUI.Setup(null, string.Empty, "<color=#FFFFFF66><i>撤回了一条消息</i></color>", isGroupedWithPrevious: true);
+            CharacterProfileSO profile = targetRecord != null
+                ? characterDatabase.GetProfile(targetRecord.senderId)
+                : null;
+
+            itemUI.SetupAsRecalled(profile);
+        }
+
+        // 在 RecallMessage 末尾补充：
+        if (chatWindow != null && targetRecord != null)
+        {
+            CharacterProfileSO profile = characterDatabase.GetProfile(targetRecord.senderId);
+            string name = profile != null ? profile.displayName : targetRecord.senderId;
+            string recallTip = LocalizationManager.CurrentLanguage == GameLanguage.EN
+                ? $"{name} recalled a message"
+                : $"{name} 撤回了一条消息";
+            chatWindow.OnNewMessageReceived(profile, FormatUnixToHHMM(targetRecord.timestamp), recallTip, targetRecord.sessionId == characterDatabase.groupSessionId);
         }
     }
 
@@ -246,13 +263,17 @@ public class ChatMessageFeedController : MonoBehaviour
 
         ChatMessageItemUI itemUI = Instantiate(messageItemPrefab, messageContainer);
         CharacterProfileSO profile = characterDatabase.GetProfile(record.senderId);
-        string timeText = FormatUnixToHHMM(record.timestamp);
 
-        string displayContent = record.isRecalled
-            ? "<color=#FFFFFF66><i>撤回了一条消息</i></color>"
-            : record.contentKeyOrText;
-
-        itemUI.Setup(profile, timeText, displayContent, isGrouped);
+        // 如果历史记录中该条已是撤回状态，切换频道重绘时同样渲染为紧凑提示行
+        if (record.isRecalled)
+        {
+            itemUI.SetupAsRecalled(profile);
+        }
+        else
+        {
+            string timeText = FormatUnixToHHMM(record.timestamp);
+            itemUI.Setup(profile, timeText, record.contentKeyOrText, isGrouped);
+        }
 
         if (!string.IsNullOrEmpty(record.messageId))
             _activeItemViews[record.messageId] = itemUI;

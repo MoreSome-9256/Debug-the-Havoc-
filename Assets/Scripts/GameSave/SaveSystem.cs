@@ -15,6 +15,10 @@ public class GameSaveData
     public long virtualClockSeconds;          // 当前虚拟时钟累计秒数
     public string preferredActiveSlot = "night"; // 玩家偏好的活跃时段 ("morning" / "afternoon" / "night")
 
+    public string saveCreatedDate = "";                     // 建档当天的日期（yyyy-MM-dd），用于计算挂机模式 Day 1 / Day 2
+    public string currentActiveKnot = "";                   // 当前正在运行/挂起中的段落名（断线重连恢复用）
+    public List<string> completedBeatIds = new List<string>(); // 已完整跑完的段落 BeatID 列表
+
     // Ink 虚拟机状态快照（调用 _inkStory.state.ToJson() 存入，读档时可直接恢复对话位置与变量）
     public string inkStateJson;
 
@@ -68,7 +72,8 @@ public static class SaveManager
             currentChapterId = "ch01_intro",
             createdUnixTime = now,
             lastSavedUnixTime = now,
-            virtualClockSeconds = now
+            virtualClockSeconds = now,
+            saveCreatedDate = DateTime.Now.ToString("yyyy-MM-dd")
         };
 
         AutoSave();

@@ -360,6 +360,7 @@ GameObject:
   - component: {fileID: 85530136}
   - component: {fileID: 85530135}
   - component: {fileID: 85530134}
+  - component: {fileID: 85530137}
   m_Layer: 5
   m_Name: TypingIndicatorRow
   m_TagString: Untagged
@@ -433,6 +434,32 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &85530137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 85530132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding:
+    m_Left: 120
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 0
+  m_Spacing: 0
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 1
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &108793988
 GameObject:
   m_ObjectHideFlags: 0
@@ -4570,6 +4597,11 @@ MonoBehaviour:
   characterDatabase: {fileID: 11400000, guid: 6efcfb4dff9cfae469fcab685ffebe26, type: 2}
   overclockAmbientMultiplier: 0.25
   overclockCoreMultiplier: 0.6
+  postPlayerChoiceReactionDelay: 0.65
+  zhSecondsPerChar: 0.65
+  enWordsPerMinute: 80
+  minAutoTypingSeconds: 1
+  maxAutoTypingSeconds: 6.5
 --- !u!1 &991239614
 GameObject:
   m_ObjectHideFlags: 0
@@ -8309,6 +8341,7 @@ GameObject:
   - component: {fileID: 1783622308}
   - component: {fileID: 1783622307}
   - component: {fileID: 1783622306}
+  - component: {fileID: 1783622309}
   m_Layer: 0
   m_Name: SystemRoot
   m_TagString: Untagged
@@ -8362,6 +8395,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1783622309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1783622305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 782ca98252264724891542f22bb29455, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  beatDatabase: {fileID: 11400000, guid: 0b565a00faddf8c45a71162a47871c9c, type: 2}
+  dialogueDriver: {fileID: 982257889}
+  overclockNextBeatDelay: 1.5
+  skipNonCoreInOverclock: 0
+  syncCheckInterval: 5
 --- !u!224 &1806685101 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2721192428478376553, guid: 8d2cbf5af90005d4cad7b6cf88b10086, type: 3}
@@ -8410,10 +8460,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 85530133}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 416.12, y: -10.48761}
-  m_SizeDelta: {x: 832.24, y: 70.9755}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1841520051
 MonoBehaviour:

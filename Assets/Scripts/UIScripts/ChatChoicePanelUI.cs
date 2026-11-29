@@ -145,7 +145,7 @@ public class ChatChoicePanelUI : MonoBehaviour
                 btn.gameObject.SetActive(true);
 
                 if (_buttonTexts[i] != null)
-                    _buttonTexts[i].text = choiceData.text;
+                    _buttonTexts[i].text = $" - {choiceData.text}";
 
                 int capturedIndex = choiceData.index;
                 btn.onClick.RemoveAllListeners();

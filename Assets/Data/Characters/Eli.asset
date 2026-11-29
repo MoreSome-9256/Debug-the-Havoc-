@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   characterId: eli
   displayName: Elias
-  avatarSprite: {fileID: 0}
+  displayNameEn: 
+  avatarSprite: {fileID: 21300000, guid: 0c7d0ce86ce0c9e4c903740bf772025e, type: 3}
   nameColor: {r: 1, g: 0.7686275, b: 0.22352943, a: 1}
   shadowColor: {r: 1, g: 0.7671479, b: 0.2216981, a: 1}

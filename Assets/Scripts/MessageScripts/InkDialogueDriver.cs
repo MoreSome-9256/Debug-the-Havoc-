@@ -14,7 +14,7 @@ public class InkDialogueDriver : MonoBehaviour
     [SerializeField] private bool forceFreshStartInEditor = true;
 
     [Header("核心引用")]
-    [SerializeField] private InkFile inkStoryFile; 
+    [SerializeField] private InkFile inkStoryFile;
     [SerializeField] private TextAsset dialogueI18nCsv; // 可选：多语言翻译表
     [SerializeField] private ChatMessageFeedController chatFeed;
     [SerializeField] private CharacterDatabaseSO characterDatabase;
@@ -22,19 +22,34 @@ public class InkDialogueDriver : MonoBehaviour
     [Header("节奏参数")]
     [Tooltip("剧情超频模式下水群加速倍率")]
     [SerializeField] private float overclockAmbientMultiplier = 0.25f;
-    [SerializeField] private float overclockCoreMultiplier = 0.6f;
+    [SerializeField] private float overclockCoreMultiplier = 0.85f;
 
     [Header("拟真节奏默认参数")]
     [Tooltip("玩家发送选项后，对方开始打字前的阅读反应停顿（秒）")]
-    [SerializeField] private float postPlayerChoiceReactionDelay = 0.65f;
-    [Tooltip("未显式指定 # typing 时，按字数自动估算打字时长的单字秒数")]
-    [SerializeField] private float autoTypingSecondsPerChar = 0.06f;
+    [SerializeField] private float postPlayerChoiceReactionDelay = 0.8f;
+
+    [Tooltip("中文打字速度：每个有效字符耗时（秒）")]
+    [SerializeField] private float zhSecondsPerChar = 0.5f;
+
+    [Tooltip("英文打字速度：WPM（每分钟单词数）")]
+    [SerializeField] private float enWordsPerMinute = 80f;
+
+    [Tooltip("自动估算打字时长的最小/最大限制（秒），防止短句一闪而过或长句干等太久")]
+    [SerializeField] private float minAutoTypingSeconds = 1.0f;
+    [SerializeField] private float maxAutoTypingSeconds = 6.5f;
 
     // UI 事件：通知底部选项栏弹出分支选项（选项列表已做好 I18N 翻译）
     public event Action<string, List<LocalizedChoice>> OnChoicesPresented;
     public event Action OnChoicesCleared;
     // 事件：通知 MoonSharp 代码编辑器开启对应关卡
     public event Action<string> OnLuaTaskRequested;
+
+    public event Action<string> OnKnotCompleted;
+    private string _currentKnotName = "";
+
+    // 供 StoryScheduler 查询当前是否正在播对话、等选项或等 Lua 任务
+    public bool IsBusy => _flowCoroutine != null || _isWaitingForChoice || _isWaitingForLuaTask;
+    public bool HasPendingWork => _isWaitingForChoice || _isWaitingForLuaTask || (_story != null && _story.canContinue);
 
     private Story _story;
     private Coroutine _flowCoroutine;
@@ -53,8 +68,7 @@ public class InkDialogueDriver : MonoBehaviour
         if (Instance != null) { Destroy(gameObject); return; }
         Instance = this;
 
-        if (dialogueI18nCsv != null)
-            DialogueLocalizer.EnsureInitialized();
+        DialogueLocalizer.EnsureInitialized();
     }
 
     private void Start()
@@ -70,14 +84,12 @@ public class InkDialogueDriver : MonoBehaviour
             return;
         }
 #if UNITY_EDITOR
-        // 开发期勾选后，每次启动游戏都清空旧测试档，从头跑剧本
         if (forceFreshStartInEditor)
         {
             SaveManager.DeleteSave();
         }
 #endif
 
-        // 1. 确保有可用存档（编辑器直接运行场景时自动建一个测试档）
         if (SaveManager.CurrentSave == null)
         {
             if (SaveManager.HasSave()) SaveManager.LoadSave();
@@ -86,34 +98,26 @@ public class InkDialogueDriver : MonoBehaviour
 
         GameClock.Initialize(SaveManager.CurrentSave.virtualClockSeconds);
 
-        // 2. 初始化 Ink 虚拟机并绑定外部函数
         _story = new Story(inkStoryFile.storyJson);
         BindExternalFunctions();
 
-        // 3. 若存档中有已保存的 Ink 状态快照，直接恢复现场
         if (!string.IsNullOrEmpty(SaveManager.CurrentSave.inkStateJson))
         {
             _story.state.LoadJson(SaveManager.CurrentSave.inkStateJson);
+            _currentKnotName = SaveManager.CurrentSave.currentActiveKnot;
             CheckAndPresentChoices();
             if (!_isWaitingForChoice && _story.canContinue)
                 ResumeFlow();
-        }
-        else
-        {
-            // 新开局：从入口节点启动
-            StartKnot("start");
         }
     }
 
     private void BindExternalFunctions()
     {
-        // 修改隐藏好感度
         _story.BindExternalFunction("add_affinity", (string charId, int delta) =>
         {
             SaveManager.ModifyAffinity(charId, delta);
         });
 
-        // 触发 Lua 编程任务并挂起对话流
         _story.BindExternalFunction("start_lua_task", (string taskId) =>
         {
             _isWaitingForLuaTask = true;
@@ -121,7 +125,6 @@ public class InkDialogueDriver : MonoBehaviour
             OnLuaTaskRequested?.Invoke(taskId);
         });
 
-        // 记录剧情事件标记
         _story.BindExternalFunction("trigger_event", (string eventId) =>
         {
             if (SaveManager.CurrentSave != null && !SaveManager.CurrentSave.triggeredEventIds.Contains(eventId))
@@ -129,10 +132,17 @@ public class InkDialogueDriver : MonoBehaviour
                 SaveManager.CurrentSave.triggeredEventIds.Add(eventId);
             }
         });
+
+        _story.BindExternalFunction("recall", (string messageId) =>
+        {
+            chatFeed.RecallMessage(messageId);
+            SaveInkSnapshot();
+        });
     }
 
     public void StartKnot(string knotName)
     {
+        _currentKnotName = knotName;
         _isWaitingForLuaTask = false;
         _isWaitingForChoice = false;
         OnChoicesCleared?.Invoke();
@@ -141,9 +151,6 @@ public class InkDialogueDriver : MonoBehaviour
         ResumeFlow();
     }
 
-    /// <summary>
-    /// 玩家在 UI 点击某个对话分支选项时调用
-    /// </summary>
     public void ChooseOption(int choiceIndex)
     {
         if (!_isWaitingForChoice || choiceIndex < 0 || choiceIndex >= _story.currentChoices.Count)
@@ -173,19 +180,33 @@ public class InkDialogueDriver : MonoBehaviour
                 senderId = "player",
                 contentKeyOrText = finalChoiceText,
                 messageType = "text",
-                timestamp = GameClock.TotalSeconds
+                timestamp = GameClock.GetCurrentRealUnixSeconds()
             });
         }
 
         SaveInkSnapshot();
-        // 传入 initialDelay：玩家刚发完消息，让对方先停顿 0.65 秒“看到消息”，再出现“正在输入...”
         ResumeFlow(isSilent ? 0f : postPlayerChoiceReactionDelay);
     }
+
+    public void CompleteLuaTask(string nextKnot = null)
+    {
+        _isWaitingForLuaTask = false;
+        if (!string.IsNullOrEmpty(nextKnot))
+        {
+            _story.ChoosePathString(nextKnot);
+        }
+        SaveInkSnapshot();
+        ResumeFlow();
+    }
+
     private void ResumeFlow(float initialDelay = 0f)
     {
         if (_flowCoroutine != null) StopCoroutine(_flowCoroutine);
         _flowCoroutine = StartCoroutine(RunFlowRoutine(initialDelay));
     }
+
+    private string _lastPrivateSpeaker = "";
+
     private IEnumerator RunFlowRoutine(float initialDelay = 0f)
     {
         bool isOverclock = SaveManager.CurrentSave == null || SaveManager.CurrentSave.gameMode == "overclock";
@@ -202,8 +223,19 @@ public class InkDialogueDriver : MonoBehaviour
 
             ParsedLineMeta meta = ParseTags(tags);
 
+            // --- 【新增 A】支持 @频道名 简写行（例如 "@zephyr" 或 "@group_dh"） ---
+            if (rawLine.StartsWith("@"))
+            {
+                _lastActiveChannel = rawLine.Substring(1).Trim();
+                _lastPrivateSpeaker = (_lastActiveChannel != "group_dh") ? _lastActiveChannel : "";
+                continue;
+            }
+
             if (!string.IsNullOrEmpty(meta.channel))
+            {
                 _lastActiveChannel = meta.channel;
+                _lastPrivateSpeaker = (_lastActiveChannel != "group_dh") ? _lastActiveChannel : "";
+            }
 
             if (!string.IsNullOrEmpty(meta.gate))
             {
@@ -226,16 +258,49 @@ public class InkDialogueDriver : MonoBehaviour
             if (string.IsNullOrEmpty(rawLine))
                 continue;
 
-            string localizedText = DialogueLocalizer.GetLine(meta.locKey, rawLine);
+            // --- 【新增 B】支持 "zephyr: 台词" 或 "t0ast[id=slip]: 台词" 简写前缀 ---
+            int colonIdx = rawLine.IndexOf(':');
+            if (colonIdx <= 0) colonIdx = rawLine.IndexOf('：'); // 兼容中文全角冒号
 
-            // 计算最终打字时长：
-            // 若剧本显式写了 # typing: X，则用 X；若没写（默认为 -1f），则根据字数自动估算
+            if (colonIdx > 0 && colonIdx < 32 && meta.speaker == "system")
+            {
+                string prefix = rawLine.Substring(0, colonIdx).Trim();
+                int bracketStart = prefix.IndexOf('[');
+                if (bracketStart > 0 && prefix.EndsWith("]"))
+                {
+                    string speakerPart = prefix.Substring(0, bracketStart).Trim();
+                    string attrPart = prefix.Substring(bracketStart + 1, prefix.Length - bracketStart - 2);
+                    if (attrPart.StartsWith("id=")) meta.messageId = attrPart.Substring(3).Trim();
+                    meta.speaker = speakerPart;
+                    rawLine = rawLine.Substring(colonIdx + 1).Trim();
+                }
+                else if (!prefix.Contains(" ")) // 排除正文中带冒号的普通句子
+                {
+                    meta.speaker = prefix;
+                    rawLine = rawLine.Substring(colonIdx + 1).Trim();
+                }
+            }
+            else if (meta.speaker == "system" && !string.IsNullOrEmpty(_lastPrivateSpeaker))
+            {
+                // 在私聊窗口中省略前缀时，默认由该私聊对象发言
+                meta.speaker = _lastPrivateSpeaker;
+            }
+
+            // --- 【修改 C】支持自动哈希 Key 查本地化表（免去手写 # loc:） ---
+            string effectiveLocKey = !string.IsNullOrEmpty(meta.locKey)
+                ? meta.locKey
+                : $"{inkStoryFile.name}_{Animator.StringToHash(rawLine):X8}";
+
+            string localizedText = DialogueLocalizer.GetLine(effectiveLocKey, rawLine);
+
+            // 1. 计算打字时长：显式指定 # typing 则优先用指定值；否则按中/英文语速自动计算
             float effectiveTyping = meta.typingDuration;
             if (effectiveTyping < 0f && meta.speaker != "player" && meta.speaker != "system")
             {
-                effectiveTyping = Mathf.Clamp(localizedText.Length * autoTypingSecondsPerChar, 0.8f, 2.6f);
+                effectiveTyping = CalculateAutoTypingDuration(localizedText);
             }
 
+            // 2. 触发“对方正在输入...”并等待对应时长
             if (effectiveTyping > 0f && meta.speaker != "player" && meta.speaker != "system")
             {
                 float waitTyping = GetAdjustedTime(effectiveTyping, meta.isAmbient, isOverclock);
@@ -252,7 +317,7 @@ public class InkDialogueDriver : MonoBehaviour
                 senderId = meta.speaker,
                 contentKeyOrText = localizedText,
                 messageType = meta.msgType,
-                timestamp = GameClock.TotalSeconds
+                timestamp = GameClock.GetCurrentRealUnixSeconds()
             });
 
             if (meta.delay > 0f)
@@ -261,110 +326,46 @@ public class InkDialogueDriver : MonoBehaviour
             }
         }
 
+        _flowCoroutine = null;
         SaveInkSnapshot();
 
         if (!_isWaitingForLuaTask)
         {
             CheckAndPresentChoices();
         }
+
+        // 既没有在等 Lua 任务，也没有弹出分支选项，且剧本已走到 -> END：通知调度器本段完结！
+        if (!_isWaitingForLuaTask && !_isWaitingForChoice && !_story.canContinue)
+        {
+            OnKnotCompleted?.Invoke(_currentKnotName);
+        }
     }
 
-    /// <summary>
-    /// MoonSharp 沙盒任务通关后调用此方法恢复剧情
-    /// </summary>
-    public void CompleteLuaTask(string nextKnot = null)
+    private float CalculateAutoTypingDuration(string text)
     {
-        _isWaitingForLuaTask = false;
-        if (!string.IsNullOrEmpty(nextKnot))
+        if (string.IsNullOrWhiteSpace(text)) return minAutoTypingSeconds;
+
+        string cleanText = System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", string.Empty).Trim();
+        if (string.IsNullOrEmpty(cleanText)) return minAutoTypingSeconds;
+
+        float rawSeconds;
+        if (LocalizationManager.CurrentLanguage == GameLanguage.EN)
         {
-            _story.ChoosePathString(nextKnot);
+            string[] words = cleanText.Split(new[] { ' ', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+            float secondsPerWord = 60f / Mathf.Max(1f, enWordsPerMinute);
+            rawSeconds = words.Length * secondsPerWord;
         }
-        SaveInkSnapshot();
-        ResumeFlow();
-    }
-
-    private void ResumeFlow()
-    {
-        if (_flowCoroutine != null) StopCoroutine(_flowCoroutine);
-        _flowCoroutine = StartCoroutine(RunFlowRoutine());
-    }
-
-    private IEnumerator RunFlowRoutine()
-    {
-        bool isOverclock = SaveManager.CurrentSave == null || SaveManager.CurrentSave.gameMode == "overclock";
-
-        while (_story.canContinue && !_isWaitingForLuaTask)
+        else
         {
-            string rawLine = _story.Continue().Trim();
-            List<string> tags = _story.currentTags;
-
-            // 解析所有 Tag 指令
-            ParsedLineMeta meta = ParseTags(tags);
-
-            if (!string.IsNullOrEmpty(meta.channel))
-                _lastActiveChannel = meta.channel;
-
-            // 1. 处理时间门控标签 (# gate: day2 | morning)
-            if (!string.IsNullOrEmpty(meta.gate))
+            int charCount = 0;
+            for (int i = 0; i < cleanText.Length; i++)
             {
-                if (isOverclock)
-                {
-                    GameClock.AdvanceToSimulatedSlot(meta.gate);
-                }
-                // 后期挂机 sync 模式的时间锁检查预留在此处
+                if (!char.IsWhiteSpace(cleanText[i])) charCount++;
             }
-
-            // 2. 处理消息撤回指令 (# recall: msg_id)
-            if (!string.IsNullOrEmpty(meta.recallTargetId))
-            {
-                if (meta.delay > 0f)
-                    yield return new WaitForSeconds(GetAdjustedTime(meta.delay, meta.isAmbient, isOverclock));
-
-                chatFeed.RecallMessage(meta.recallTargetId);
-                SaveInkSnapshot();
-                continue;
-            }
-
-            // 纯逻辑空行（例如仅调用了外部函数）直接跳过
-            if (string.IsNullOrEmpty(rawLine))
-                continue;
-
-            // 3. 处理“正在输入...”状态（支持 # typing: 1.5 或并发 # typing_add: zero）
-            if (meta.typingDuration > 0f && meta.speaker != "player")
-            {
-                float waitTyping = GetAdjustedTime(meta.typingDuration, meta.isAmbient, isOverclock);
-                chatFeed.SetTypingStatus(_lastActiveChannel, meta.speaker, true);
-                yield return new WaitForSeconds(waitTyping);
-                // 注意：PushMessage 内部会自动移除该 speaker 的 typing 状态
-            }
-
-            // 4. I18N 文本映射与派发气泡
-            string localizedText = DialogueLocalizer.GetLine(meta.locKey, rawLine);
-            GameClock.AdvanceSeconds(Mathf.Max(1, Mathf.RoundToInt(meta.delay)));
-
-            chatFeed.PushMessage(new ChatMessageRecord
-            {
-                messageId = string.IsNullOrEmpty(meta.messageId) ? Guid.NewGuid().ToString("N") : meta.messageId,
-                sessionId = _lastActiveChannel,
-                senderId = meta.speaker,
-                contentKeyOrText = localizedText,
-                messageType = meta.msgType,
-                timestamp = GameClock.TotalSeconds
-            });
-
-            // 5. 消息后置阅读停顿
-            if (meta.delay > 0f)
-            {
-                yield return new WaitForSeconds(GetAdjustedTime(meta.delay, meta.isAmbient, isOverclock));
-            }
+            rawSeconds = charCount * zhSecondsPerChar;
         }
 
-        SaveInkSnapshot();
-
-        if (!_isWaitingForLuaTask)
-        {
-            CheckAndPresentChoices();
-        }
+        return Mathf.Clamp(rawSeconds, minAutoTypingSeconds, maxAutoTypingSeconds);
     }
 
     private void CheckAndPresentChoices()
@@ -376,16 +377,14 @@ public class InkDialogueDriver : MonoBehaviour
         {
             _isWaitingForChoice = true;
             var localizedList = new List<LocalizedChoice>();
-
-            // 默认归属当前对话流停驻的频道（如 "zephyr"）
             string targetChannel = _lastActiveChannel;
 
             for (int i = 0; i < _story.currentChoices.Count; i++)
             {
                 Choice c = _story.currentChoices[i];
-                string locKey = ExtractLocKey(c.tags);
+                string rawChoiceText = c.text.Trim();
+                string locKey = ExtractLocKey(c.tags) ?? $"{inkStoryFile.name}_{Animator.StringToHash(rawChoiceText):X8}";
 
-                // 如果选项自己指定了 # channel: group_dh，则以选项指定的为准
                 string overrideCh = ExtractTagValue(c.tags, "channel");
                 if (!string.IsNullOrEmpty(overrideCh)) targetChannel = overrideCh;
 
@@ -399,7 +398,7 @@ public class InkDialogueDriver : MonoBehaviour
             OnChoicesPresented?.Invoke(targetChannel, localizedList);
         }
     }
-    // 辅助提取标签值方法
+
     private string ExtractTagValue(List<string> tags, string targetKey)
     {
         if (tags == null) return null;
@@ -458,7 +457,7 @@ public class InkDialogueDriver : MonoBehaviour
         {
             speaker = "system",
             msgType = "text",
-            typingDuration = -1f, // -1 表示未手动指定，交由系统按字数自动估算
+            typingDuration = -1f,
             delay = 0.8f
         };
 

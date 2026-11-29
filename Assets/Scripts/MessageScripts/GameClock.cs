@@ -44,4 +44,9 @@ public static class GameClock
         long targetUnix = new DateTimeOffset(next).ToUnixTimeSeconds();
         AdvanceSeconds(targetUnix - _currentUnixSeconds);
     }
+    // 获取当前真实 Unix 时间戳
+    public static long GetCurrentRealUnixSeconds()
+    {
+        return DateTimeOffset.Now.ToUnixTimeSeconds();
+    }
 }
