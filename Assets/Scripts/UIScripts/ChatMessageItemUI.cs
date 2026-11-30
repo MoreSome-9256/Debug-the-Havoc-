@@ -96,4 +96,55 @@ public class ChatMessageItemUI : MonoBehaviour
             txtMessageBody.text = $"<color=#FFFFFF73>{namePart}{suffix}</color>";
         }
     }
+
+    /// <summary>
+    /// 将当前消息节点渲染为紧凑型系统通知行（自动给文本中出现的角色名/ID染上对应主题色）
+    /// </summary>
+    public void SetupAsSystem(string systemText, CharacterDatabaseSO characterDatabase = null)
+    {
+        if (avatarGroup != null) avatarGroup.SetActive(false);
+        if (headerRow != null) headerRow.SetActive(false);
+
+        if (leftColumnLayout != null)
+            leftColumnLayout.minHeight = 0f;
+
+        if (_rootLayout != null)
+        {
+            RectOffset pad = _rootLayout.padding;
+            pad.top = Mathf.RoundToInt(compactTopPadding);
+            _rootLayout.padding = pad;
+        }
+
+        if (txtMessageBody != null)
+        {
+            string formattedText = HighlightCharacterNames(systemText, characterDatabase);
+            txtMessageBody.text = $"<color=#FFFFFF73>{formattedText}</color>";
+        }
+    }
+
+    private string HighlightCharacterNames(string rawText, CharacterDatabaseSO db)
+    {
+        if (string.IsNullOrEmpty(rawText) || db == null || db.characters == null)
+            return rawText;
+
+        string result = rawText;
+        foreach (var profile in db.characters)
+        {
+            if (profile == null || profile.characterId == "system") continue;
+
+            string hex = ColorUtility.ToHtmlStringRGB(profile.nameColor);
+
+            // 优先匹配显示名称（如 "4x4"、"Zephyr"、"^v^"）
+            if (!string.IsNullOrEmpty(profile.displayName) && result.Contains(profile.displayName))
+            {
+                result = result.Replace(profile.displayName, $"<color=#{hex}><b>{profile.displayName}</b></color>");
+            }
+            // 若未匹配到 displayName，再尝试匹配 characterId（如 "4x4"、"zephyr"）
+            else if (!string.IsNullOrEmpty(profile.characterId) && result.Contains(profile.characterId))
+            {
+                result = result.Replace(profile.characterId, $"<color=#{hex}><b>{profile.characterId}</b></color>");
+            }
+        }
+        return result;
+    }
 }

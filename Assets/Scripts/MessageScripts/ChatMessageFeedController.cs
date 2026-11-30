@@ -264,10 +264,13 @@ public class ChatMessageFeedController : MonoBehaviour
         ChatMessageItemUI itemUI = Instantiate(messageItemPrefab, messageContainer);
         CharacterProfileSO profile = characterDatabase.GetProfile(record.senderId);
 
-        // 如果历史记录中该条已是撤回状态，切换频道重绘时同样渲染为紧凑提示行
         if (record.isRecalled)
         {
             itemUI.SetupAsRecalled(profile);
+        }
+        else if (record.senderId == "system" || record.messageType == "system")
+        {
+            itemUI.SetupAsSystem(record.contentKeyOrText, characterDatabase);
         }
         else
         {
@@ -289,6 +292,7 @@ public class ChatMessageFeedController : MonoBehaviour
     {
         if (prev.isRecalled || curr.isRecalled) return false;
         if (prev.senderId != curr.senderId) return false;
+        if (prev.senderId == "system" || curr.senderId == "system") return false;
         return (curr.timestamp - prev.timestamp) <= groupMessageThresholdSeconds;
     }
 
