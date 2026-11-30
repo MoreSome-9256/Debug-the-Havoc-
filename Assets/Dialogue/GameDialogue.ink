@@ -7,8 +7,8 @@ EXTERNAL recall(message_id)
 @group_dh
 system: Guest_9941 加入了频道 #this_is_dh
 zephyr: 哟！！来了来了！！
-zephyr: 神速啊朋友，4x4刚把新改的路由节点搭好你就连进来了？
-xor: 哦哦哦居然来新人了吗？！( •̀ ω •́ )✧
+zephyr[async]: 神速啊朋友，4x4刚把新改的路由节点搭好你就连进来了？
+xor[async]: 哦哦哦居然来新人了吗？！( •̀ ω •́ )✧
 l6: ……他这次找的外包测试员连个正经 ID 都没设？直接顶着默认访客号就进来了？
 zephyr: 大神都这样，返璞归真懂不懂！
 zephyr: 别理他，那家伙写他那个意识流独立游戏写魔怔了，看谁都像 NPC
@@ -23,8 +23,8 @@ zephyr: 闲话少说，4x4应该跟你说过报酬了吧？虽然是按单结，
     -> intro_gate_check
 
 * [……你们这个ARG的实时聊天室做得挺逼真啊，是接了大模型吗？]
-    zephyr: ……ARG？大模型？
-    xor: 哦对的对的！这里是ARG同好交流群！欢迎(☆▽☆)
+    zephyr[async]: ……ARG？大模型？
+    xor[async=0.8]: 哦对的对的！这里是ARG同好交流群！欢迎(☆▽☆)
     l6: ^v^你能别再搅混水了吗。。。
     -> intro_gate_check
 
@@ -39,9 +39,9 @@ system: 4x4 上线
 4x4: 人来不了。
 4x4: 航班延误，失联。
 system: 4x4 离线
-zephyr: ……
-l6: ……
-xor: sos哈哈哈哈哈哈哈哈哈哈哈哈
+zephyr[async]: ……
+l6[async=0.3]: ……
+xor[async=0.3]: sos哈哈哈哈哈哈哈哈哈哈哈哈
 xor: Zephyr君对着纯路人单方面输出了半天加密货币报仇和保密协议哦(⁄ ⁄•⁄ω⁄•⁄ ⁄)
 zephyr: 啊这这这，这是技术性失误！纯属技术性失误！
 l6: 行了，既然是误闯进来的普通网友，赶紧把端口封了让人家走吧，别把人卷进麻烦里
