@@ -4515,7 +4515,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 972197879}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 81f8d498334616442885dff5f21cdccf, type: 3}
   m_Name: 
@@ -4591,7 +4591,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   forceFreshStartInEditor: 1
-  inkStoryFile: {fileID: 6231892579173505729, guid: 053299e1c50c05f419a047b5c8f83edf, type: 3}
+  inkStoryFile: {fileID: 6231892579173505729, guid: 362ad564a3602074baf7353cc2826116, type: 3}
   dialogueI18nCsv: {fileID: 0}
   chatFeed: {fileID: 982257888}
   characterDatabase: {fileID: 11400000, guid: 6efcfb4dff9cfae469fcab685ffebe26, type: 2}
@@ -9867,7 +9867,7 @@ MonoBehaviour:
     m_Top: 40
     m_Bottom: 30
   m_ChildAlignment: 0
-  m_Spacing: 20
+  m_Spacing: 40
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -11707,6 +11707,7 @@ GameObject:
   - component: {fileID: 1180497257177870792}
   - component: {fileID: 8023819777979527599}
   - component: {fileID: 2113723957485254849}
+  - component: {fileID: 8023819777979527600}
   m_Layer: 5
   m_Name: Chat_ScrollView
   m_TagString: Untagged
@@ -14051,7 +14052,7 @@ MonoBehaviour:
   m_Elasticity: 0.1
   m_Inertia: 1
   m_DecelerationRate: 0.135
-  m_ScrollSensitivity: 1
+  m_ScrollSensitivity: 70
   m_Viewport: {fileID: 5825170068902305794}
   m_HorizontalScrollbar: {fileID: 0}
   m_VerticalScrollbar: {fileID: 7537618915501442159}
@@ -14062,6 +14063,36 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8023819777979527600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4257099023669851772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!224 &8055563444756712754
 RectTransform:
   m_ObjectHideFlags: 0

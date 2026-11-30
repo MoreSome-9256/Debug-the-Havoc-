@@ -36,8 +36,8 @@ public class ChatMessageItemUI : MonoBehaviour
         if (headerRow != null) headerRow.SetActive(showHeader);
 
         // 动态切换左侧列最小高度，防止连发短消息被强行撑出大空隙
-        if (leftColumnLayout != null)
-            leftColumnLayout.minHeight = showHeader ? fullAvatarMinHeight : 0f;
+        // if (leftColumnLayout != null)
+        //     leftColumnLayout.minHeight = showHeader ? fullAvatarMinHeight : 0f;
 
         if (showHeader && profile != null)
         {

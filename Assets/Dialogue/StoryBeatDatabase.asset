@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: StoryBeatDatabase
   m_EditorClassIdentifier: 
   beats:
-  - beatId: 
-    knotName: 
-    isCoreBeat: 0
+  - beatId: beat_01_intro
+    knotName: ch01_01_intro
+    isCoreBeat: 1
     triggerDay: 0
     triggerHour: 0
     triggerMinute: 0
