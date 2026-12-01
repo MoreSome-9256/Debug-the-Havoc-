@@ -11,6 +11,7 @@ public class ChatMessageFeedController : MonoBehaviour
     [SerializeField] private CharacterDatabaseSO characterDatabase;
     [SerializeField] private ChatWindowController chatWindow;
     [SerializeField] private SessionRailController sessionRail;
+    [SerializeField] private StickerDatabaseSO stickerDatabase;
 
     [Header("消息列表 ScrollView 引用")]
     [SerializeField] private ScrollRect chatScrollRect;
@@ -151,6 +152,19 @@ public class ChatMessageFeedController : MonoBehaviour
             string timeText = FormatUnixToHHMM(record.timestamp);
             chatWindow.OnNewMessageReceived(sender, timeText, record.contentKeyOrText, isGroup);
         }
+
+        if (chatWindow != null && record.senderId != "player")
+        {
+            CharacterProfileSO sender = characterDatabase.GetProfile(record.senderId);
+            bool isGroup = (record.sessionId == groupId);
+            string timeText = FormatUnixToHHMM(record.timestamp);
+
+            string previewText = record.messageType == "sticker"
+                ? (LocalizationManager.CurrentLanguage == GameLanguage.EN ? "[Sticker]" : "[表情]")
+                : record.contentKeyOrText;
+
+            chatWindow.OnNewMessageReceived(sender, timeText, previewText, isGroup);
+        }
     }
 
     /// <summary>
@@ -271,6 +285,12 @@ public class ChatMessageFeedController : MonoBehaviour
         else if (record.senderId == "system" || record.messageType == "system")
         {
             itemUI.SetupAsSystem(record.contentKeyOrText, characterDatabase);
+        }
+        else if (record.messageType == "sticker")
+        {
+            string timeText = FormatUnixToHHMM(record.timestamp);
+            var stickerEntry = stickerDatabase != null ? stickerDatabase.GetSticker(record.contentKeyOrText) : null;
+            itemUI.SetupAsSticker(profile, timeText, stickerEntry, isGrouped);
         }
         else
         {

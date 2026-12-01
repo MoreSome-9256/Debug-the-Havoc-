@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11e4458e1c3cb844498eaad41add7ce9, type: 3}
+  m_Name: StickerDatabase
+  m_EditorClassIdentifier: 
+  stickers:
+  - stickerId: error_bug
+    sprite: {fileID: 21300000, guid: a8910b6b66fdc2844a5761c955c97fc7, type: 3}
+    customWidth: 0
+  - stickerId: error_scared
+    sprite: {fileID: 21300000, guid: f5814ddda28764b40b35e3bd899d12ed, type: 3}
+    customWidth: 0
+  - stickerId: error_lol
+    sprite: {fileID: 21300000, guid: 0da050f8c164b7349bf90eed4bcebd09, type: 3}
+    customWidth: 0
+  - stickerId: error_speechless
+    sprite: {fileID: 21300000, guid: 38ba16e7a85e2054e823e6db1d4d8ff1, type: 3}
+    customWidth: 0
+  - stickerId: error_thinking
+    sprite: {fileID: 21300000, guid: 7b030684073ad484f932bb68246b70e4, type: 3}
+    customWidth: 0
+  - stickerId: error_anger
+    sprite: {fileID: 21300000, guid: 5ed4902e386697846a54ed14b52dafac, type: 3}
+    customWidth: 0
+  - stickerId: error_look
+    sprite: {fileID: 21300000, guid: 9c761f31d7ff08a42b714c8523cb4370, type: 3}
+    customWidth: 0
+  - stickerId: error_thanks
+    sprite: {fileID: 21300000, guid: 2449e8f323711c74e86e6ed8a12838cb, type: 3}
+    customWidth: 0
+  - stickerId: error_cry
+    sprite: {fileID: 21300000, guid: b39a0c420a9db4a42920a4225f4aa259, type: 3}
+    customWidth: 0
+  - stickerId: error_java
+    sprite: {fileID: 21300000, guid: abb4ffc6ccadb7f4abce3ed5d039ed22, type: 3}
+    customWidth: 0
+  - stickerId: error_explode
+    sprite: {fileID: 21300000, guid: bfb55f822220f4245a90204fcf16116f, type: 3}
+    customWidth: 0
+  - stickerId: error_ok
+    sprite: {fileID: 21300000, guid: 0cc788bde6b5b394398fe9e045c8e63d, type: 3}
+    customWidth: 0
+  - stickerId: error_yes
+    sprite: {fileID: 21300000, guid: 7bb76b0fdd023cb4f9c94eb402ef10c8, type: 3}
+    customWidth: 0
+  - stickerId: error_no
+    sprite: {fileID: 21300000, guid: 789221fb173f2734ea4f6fa8662d318e, type: 3}
+    customWidth: 0
+  - stickerId: error_happy
+    sprite: {fileID: 21300000, guid: b98ce51482416b844a30ca14b065d408, type: 3}
+    customWidth: 0
+  - stickerId: error_404
+    sprite: {fileID: 21300000, guid: be220fad40d38e943b03b12f85d8fb06, type: 3}
+    customWidth: 0

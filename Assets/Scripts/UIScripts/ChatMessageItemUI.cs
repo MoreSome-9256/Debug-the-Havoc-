@@ -13,10 +13,20 @@ public class ChatMessageItemUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI txtHeader;      // 合并后的用户名+时间戳（或独立文本框）
     [SerializeField] private TextMeshProUGUI txtMessageBody;
 
+    [Header("表情包组件")]
+    [SerializeField] private Image imgSticker;
+    [SerializeField] private LayoutElement stickerLayoutElement;
+    [SerializeField] private float defaultStickerSize = 140f;
+
     [Header("排版间距配置")]
     [SerializeField] private float fullAvatarMinHeight = 115f;
     [SerializeField] private float newSpeakerTopPadding = 18f;
     [SerializeField] private float compactTopPadding = 0f;
+
+    [Header("左右镜像布局引用（玩家消息居右）")]
+    [SerializeField] private HorizontalLayoutGroup rootHorizontalLayout;
+    [SerializeField] private VerticalLayoutGroup textColumnVerticalLayout;
+    [SerializeField] private HorizontalLayoutGroup headerRowHorizontalLayout;
 
     private HorizontalLayoutGroup _rootLayout;
 
@@ -34,6 +44,11 @@ public class ChatMessageItemUI : MonoBehaviour
 
         if (avatarGroup != null) avatarGroup.SetActive(showHeader);
         if (headerRow != null) headerRow.SetActive(showHeader);
+        if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(true);
+        if (imgSticker != null) imgSticker.gameObject.SetActive(false);
+
+        bool isPlayer = (profile != null && profile.characterId == "player");
+        ApplySideAlignment(isPlayer);
 
         // 动态切换左侧列最小高度，防止连发短消息被强行撑出大空隙
         // if (leftColumnLayout != null)
@@ -50,7 +65,12 @@ public class ChatMessageItemUI : MonoBehaviour
             if (txtHeader != null)
             {
                 string hexNameColor = ColorUtility.ToHtmlStringRGB(profile.nameColor);
-                txtHeader.text = $"<color=#{hexNameColor}><b>{profile.displayName}</b></color>  <size=25><color=#FFFFFF8C>{timestamp}</color></size>";
+                string nameRich = $"<color=#{hexNameColor}><b>{profile.displayName}</b></color>";
+                string timeRich = $"<size=25><color=#FFFFFF8C>{timestamp}</color></size>";
+
+                txtHeader.text = isPlayer
+                    ? $"{timeRich}  {nameRich}"
+                    : $"{nameRich}  {timeRich}";
             }
         }
 
@@ -62,13 +82,46 @@ public class ChatMessageItemUI : MonoBehaviour
         }
     }
 
+    private void ApplySideAlignment(bool isPlayer)
+    {
+        if (rootHorizontalLayout != null)
+        {
+            rootHorizontalLayout.reverseArrangement = isPlayer;
+            rootHorizontalLayout.childAlignment = isPlayer ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
+        }
+
+        if (textColumnVerticalLayout != null)
+        {
+            textColumnVerticalLayout.childAlignment = isPlayer ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
+        }
+
+        if (headerRowHorizontalLayout != null)
+        {
+            headerRowHorizontalLayout.reverseArrangement = isPlayer;
+            headerRowHorizontalLayout.childAlignment = isPlayer ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+        }
+
+        if (txtHeader != null)
+        {
+            txtHeader.alignment = isPlayer ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
+        }
+
+        if (txtMessageBody != null)
+        {
+            txtMessageBody.alignment = isPlayer ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft;
+        }
+    }
+
     /// <summary>
     /// 将当前消息节点直接转换为紧凑型“xxx 撤回了一条消息”系统提示行
     /// </summary>
     public void SetupAsRecalled(CharacterProfileSO profile)
     {
+        ApplySideAlignment(false);
         if (avatarGroup != null) avatarGroup.SetActive(false);
         if (headerRow != null) headerRow.SetActive(false);
+        if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(true);
+        if (imgSticker != null) imgSticker.gameObject.SetActive(false);
 
         if (leftColumnLayout != null)
             leftColumnLayout.minHeight = 0f;
@@ -102,8 +155,11 @@ public class ChatMessageItemUI : MonoBehaviour
     /// </summary>
     public void SetupAsSystem(string systemText, CharacterDatabaseSO characterDatabase = null)
     {
+        ApplySideAlignment(false);
         if (avatarGroup != null) avatarGroup.SetActive(false);
         if (headerRow != null) headerRow.SetActive(false);
+        if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(true);
+        if (imgSticker != null) imgSticker.gameObject.SetActive(false);
 
         if (leftColumnLayout != null)
             leftColumnLayout.minHeight = 0f;
@@ -122,29 +178,66 @@ public class ChatMessageItemUI : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 渲染表情包消息（保留头像与 Header 合并规则，正文区切换为表情图）
+    /// </summary>
+    public void SetupAsSticker(CharacterProfileSO profile, string timeText, StickerDatabaseSO.StickerEntry sticker, bool isGrouped)
+    {
+        // 先复用 Setup 初始化头像、名字、时间戳和顶部间距
+        Setup(profile, timeText, string.Empty, isGrouped);
+
+        if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(false);
+
+        if (imgSticker != null)
+        {
+            imgSticker.gameObject.SetActive(true);
+
+            if (sticker != null && sticker.sprite != null)
+            {
+                imgSticker.sprite = sticker.sprite;
+
+                if (stickerLayoutElement != null)
+                {
+                    float targetW = sticker.customWidth > 0f ? sticker.customWidth : defaultStickerSize;
+                    float aspect = sticker.sprite.rect.height / Mathf.Max(1f, sticker.sprite.rect.width);
+                    stickerLayoutElement.preferredWidth = targetW;
+                    stickerLayoutElement.preferredHeight = targetW * aspect;
+                }
+            }
+        }
+    }
+
     private string HighlightCharacterNames(string rawText, CharacterDatabaseSO db)
     {
-        if (string.IsNullOrEmpty(rawText) || db == null || db.characters == null)
+        if (string.IsNullOrEmpty(rawText) || db == null)
             return rawText;
 
         string result = rawText;
-        foreach (var profile in db.characters)
+
+        // 先单独检查玩家自身档案（因为 playerProfile 不在 db.characters 列表中）
+        if (db.playerProfile != null)
         {
-            if (profile == null || profile.characterId == "system") continue;
+            result = ApplyProfileColorHighlight(result, db.playerProfile);
+        }
 
-            string hex = ColorUtility.ToHtmlStringRGB(profile.nameColor);
-
-            // 优先匹配显示名称（如 "4x4"、"Zephyr"、"^v^"）
-            if (!string.IsNullOrEmpty(profile.displayName) && result.Contains(profile.displayName))
+        if (db.characters != null)
+        {
+            foreach (var profile in db.characters)
             {
-                result = result.Replace(profile.displayName, $"<color=#{hex}><b>{profile.displayName}</b></color>");
-            }
-            // 若未匹配到 displayName，再尝试匹配 characterId（如 "4x4"、"zephyr"）
-            else if (!string.IsNullOrEmpty(profile.characterId) && result.Contains(profile.characterId))
-            {
-                result = result.Replace(profile.characterId, $"<color=#{hex}><b>{profile.characterId}</b></color>");
+                if (profile == null || profile.characterId == "system") continue;
+                result = ApplyProfileColorHighlight(result, profile);
             }
         }
         return result;
+    }
+
+    private string ApplyProfileColorHighlight(string text, CharacterProfileSO profile)
+    {
+        string hex = ColorUtility.ToHtmlStringRGB(profile.nameColor);
+        if (!string.IsNullOrEmpty(profile.displayName) && text.Contains(profile.displayName))
+            return text.Replace(profile.displayName, $"<color=#{hex}><b>{profile.displayName}</b></color>");
+        if (!string.IsNullOrEmpty(profile.characterId) && text.Contains(profile.characterId))
+            return text.Replace(profile.characterId, $"<color=#{hex}><b>{profile.characterId}</b></color>");
+        return text;
     }
 }

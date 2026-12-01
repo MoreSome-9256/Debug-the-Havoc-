@@ -11,6 +11,10 @@ public class GameSaveData
     public long createdUnixTime;              // 开档时的现实时间戳（秒）
     public long lastSavedUnixTime;            // 上次自动保存时的现实时间戳（用于计算离线时长）
 
+    public string playerNickname = "Guest_9941";
+    public string playerAvatarFileName = "";
+    public string playerColorHex = "#FFFFFF"; // 默认主题色（同时用于名字与头像底影）
+
     // 虚拟时钟基准与进度
     public long virtualClockSeconds;          // 当前虚拟时钟累计秒数
     public string preferredActiveSlot = "night"; // 玩家偏好的活跃时段 ("morning" / "afternoon" / "night")

@@ -47,6 +47,8 @@ public class InkDialogueDriver : MonoBehaviour
     public event Action<string> OnKnotCompleted;
     private string _currentKnotName = "";
 
+    public event Action<string> OnGameEventTriggered;
+
     // 供 StoryScheduler 查询当前是否正在播对话、等选项或等 Lua 任务
     public bool IsBusy => _flowCoroutine != null || _activeAsyncDeliveries > 0 || _isWaitingForChoice || _isWaitingForLuaTask;
     public bool HasPendingWork => _isWaitingForChoice || _isWaitingForLuaTask || (_story != null && _story.canContinue);
@@ -133,6 +135,15 @@ public class InkDialogueDriver : MonoBehaviour
             {
                 SaveManager.CurrentSave.triggeredEventIds.Add(eventId);
             }
+
+            // 拦截需要玩家交互才能继续的 UI 事件，复用 _isWaitingForLuaTask 暂停段落完结
+            if (eventId == "open_nickname_input")
+            {
+                _isWaitingForLuaTask = true;
+                SaveInkSnapshot();
+            }
+
+            OnGameEventTriggered?.Invoke(eventId);
         });
 
         _story.BindExternalFunction("recall", (string messageId) =>
@@ -298,6 +309,22 @@ public class InkDialogueDriver : MonoBehaviour
             {
                 // 在私聊窗口中省略前缀时，默认由该私聊对象发言
                 meta.speaker = _lastPrivateSpeaker;
+            }
+
+            // --- 【新增】识别表情包语法 "[sticker:error_lol]" ---
+            if ((rawLine.StartsWith("[sticker:", StringComparison.OrdinalIgnoreCase) ||
+                 rawLine.StartsWith("[sticker：", StringComparison.OrdinalIgnoreCase)) &&
+                rawLine.EndsWith("]"))
+            {
+                meta.msgType = "sticker";
+                // 提取冒号后的 stickerId 作为 contentKeyOrText 存入存档与消息记录
+                rawLine = rawLine.Substring(9, rawLine.Length - 10).Trim();
+
+                // 发情包不需要按字数慢慢打字，只需一个挑表情的短反应时间（例如 0.6s）
+                if (meta.typingDuration < 0f)
+                {
+                    meta.typingDuration = 0.6f;
+                }
             }
 
             // --- 【修改 C】支持自动哈希 Key 查本地化表（免去手写 # loc:） ---

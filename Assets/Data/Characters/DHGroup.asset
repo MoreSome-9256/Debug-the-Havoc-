@@ -15,7 +15,10 @@ MonoBehaviour:
   groupSessionId: group_dh
   groupDisplayName: THIS IS DH!
   groupAvatarSprite: {fileID: 21300000, guid: f8c638e28f77e2c46bf3aa41c029e3b7, type: 3}
-  playerProfile: {fileID: 0}
+  playerProfile: {fileID: 11400000, guid: a340beebcd47ad34cbbc71534d6873f0, type: 2}
+  defaultPlayerName: Guest_9941
+  defaultPlayerAvatar: {fileID: 0}
+  defaultPlayerColor: {r: 0.98, g: 0.57, b: 0.24, a: 1}
   characters:
   - {fileID: 11400000, guid: 5a86f827c99c23e4092778c3150c24d9, type: 2}
   - {fileID: 11400000, guid: d2aa497e47d83aa418229ad374701656, type: 2}
