@@ -2,6 +2,8 @@
 EXTERNAL start_lua_task(task_id)
 EXTERNAL trigger_event(event_id)
 EXTERNAL recall(message_id)
+VAR player_name = "Guest_9941"
+VAR name_check_tag = "normal"
 
 === ch01_01_intro ===
 @group_dh
@@ -88,3 +90,123 @@ zephyr: @Guest_9941 怎么说？
 xor: 那就这么愉快地决定啦！先给自己改个顺眼的代号吧，老叫 Guest_9941 怪生分的~
 ~ trigger_event("open_nickname_input")
 -> END
+
+=== post_name_setup ===
+// 根据 C# 传入的 name_check_tag 自动分流
+{ name_check_tag:
+    - "normal":
+        -> welcome_normal_crew
+    - "alias_zephyr":
+        -> warn_alias_zephyr
+    - "alias_l6":
+        -> warn_alias_l6
+    - "alias_eli":
+        -> warn_alias_eli
+    - "alias_xor":
+        -> warn_alias_xor
+    - "alias_toast":
+        -> warn_alias_toast
+    - "alias_nyx":
+        -> warn_alias_nyx
+    - "alias_4x4":
+        -> warn_alias_4x4
+    - "alias_xp":
+        -> warn_alias_xp
+    - "easter_error":
+        -> easter_egg_error
+    - "easter_elias":
+        -> easter_egg_elias
+    - "easter_marcus":
+        -> easter_egg_marcus
+    - else:
+        -> welcome_normal_crew
+}
+
+// --- ① 正常名称的欢迎流程 ---
+=== welcome_normal_crew ===
+xor[async]: 好耶！！欢迎 {player_name} 正式接入！！(☆▽☆)
+zephyr[async=0.6]: {player_name}……这代号挺有极客味的，欢迎入伙。
+l6: 嗯，已经同步更新节点白名单了，{player_name}。
+-> END
+
+// --- ②-A 角色昵称撞车提醒 ---
+=== warn_alias_zephyr ===
+zephyr: 等等……"{player_name}"？
+zephyr: 伙计，大伙平时在群里都直接叫我 Zephyr 或者 Z 的，你顶着这个名字很容易把频道消息看串行。
+xor[async=0.5]: 确实欸！两个 Zephyr 同时刷屏的话我的 CPU 要烧干了！建议换一个啦(´⊙ω⊙`)
+-> ask_reopen_profile_modal
+
+=== warn_alias_l6 ===
+l6: "{player_name}"这个名字……怎么说呢
+l6: 虽然我更希望大家叫我的本名Lennox，但好像大家已经习惯叫我“L6”了
+zephyr: 确实，你也叫这个名字的话容易叫串吧
+zephyr: 要不要改一个？
+-> ask_reopen_profile_modal
+
+=== warn_alias_eli ===
+zephyr: 哇哦哇哦这个名字毋庸置疑——
+xor: 太子爷转世来了(´･ω･`)
+l6: 是这样的，咱们群里其实有个Eli（）考虑到那家伙的脾气，你最好不要和他撞名
+-> ask_reopen_profile_modal
+
+=== warn_alias_xor ===
+xor: wow居然和我同名了耶，有品位(*°▽°*)
+xor: 但是我有时也会自称异或，理解错在叫谁这种事情会很尴尬吧？要不要换一个名字呢(´･ω･`)
+-> ask_reopen_profile_modal
+
+=== warn_alias_toast ===
+zephyr: @LennoSix 你来解释
+l6: 喂。。。
+l6: 我们这边……有人叫这个
+l6: 要不你换个名字吧
+-> ask_reopen_profile_modal
+
+=== warn_alias_nyx ===
+zephyr: ？真的是Nyx吗？
+zephyr: @not_your_X 你用小号伪装成萌新进来骗我们的？
+xor: 好像不是她本人啦，真的只是重名哦~
+zephyr: 草，@{player_name} 建议你换一个名字，不然大家会以为是另一个人在玩cosplay哈哈哈哈
+-> ask_reopen_profile_modal
+
+=== warn_alias_4x4 ===
+xor: "{player_name}"这个称呼听起来有点耳熟……
+zephyr: 我们会这么叫4x4来着，你要不要换个名字？
+-> ask_reopen_profile_modal
+
+=== warn_alias_xp ===
+xor: 好像撞名了哦(´･ω･`)要不要换一个名字呢？
+-> ask_reopen_profile_modal
+
+// --- ②-B 彩蛋名称触发（以 error 和 Marcus Vane 为例） ---
+=== easter_egg_error ===
+zephyr: ……噗。你认真的吗？
+l6[async=0.4]: 我们的猫就叫 error，你要是叫这个，待会它踩键盘乱发乱码的时候大伙会以为是你在发癫。
+xor[async=0.8]: 喵？（=・ω・=）
+-> ask_reopen_profile_modal
+
+=== easter_egg_elias ===
+zephyr: [sticker:error_lol]
+xor: 哇哦，这个真名一出来空气都变贵了呢(☆▽☆)
+zephyr[async=0.3]: 好家伙，你这消息挺灵通啊，连咱们某位大金主的户籍全名都摸出来了？
+l6: 呃……群里有人的真名叫这个。。。我们平时一般只叫他 Eli 的，突然看见全名还有点不习惯。
+xor: 虽然他本人也不太在意这个，但总感觉怪怪的，还是换一个吧~ (´･ω･`)
+-> ask_reopen_profile_modal
+
+=== easter_egg_marcus ===
+zephyr[async]: ……？
+l6[async]: …………？
+xor[async]: ……………………？
+zephyr: 谁？！谁把 VaneTech 那个控制狂老登的大名挂到咱们内部频道里了？！
+l6: 吓我一跳，我还以为 Eli 他家那位亲自顺着网线来查岗了……
+xor[async=0.5]: 哇哦，新人一上来就玩这么刺激的cosplay吗？但是顶着大反派的名字在基地里晃悠，小心路过的时候被某人套麻袋哦~ ( •̀ ω •́ )✧
+zephyr: 这名字太晦气了，我求你换一个
+-> ask_reopen_profile_modal
+
+// --- 统一复用：询问玩家“重新修改”还是“坚持不改” ---
+=== ask_reopen_profile_modal ===
+* [行吧，那我重新改一个]
+    ~ trigger_event("open_nickname_input")
+    -> END
+* [没事，我就用这个，辨识度高]
+    zephyr: 行吧，既然你坚持，那大伙自己多留神别认错人就是了。
+    -> welcome_normal_crew

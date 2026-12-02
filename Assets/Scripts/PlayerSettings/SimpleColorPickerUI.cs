@@ -21,9 +21,7 @@ public class SimpleColorPickerUI : MonoBehaviour
 
     private void Awake()
     {
-        GenerateHueTexture();
-        _svTex = new Texture2D(128, 128, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp };
-        if (svPanelImage != null) svPanelImage.texture = _svTex;
+        EnsureTexturesInitialized();
 
         if (hueSlider != null)
         {
@@ -37,7 +35,6 @@ public class SimpleColorPickerUI : MonoBehaviour
             });
         }
 
-        // 给 SV 面板绑定点击与拖拽事件
         if (svPanelImage != null)
         {
             var trigger = svPanelImage.gameObject.GetComponent<EventTrigger>() ?? svPanelImage.gameObject.AddComponent<EventTrigger>();
@@ -60,8 +57,20 @@ public class SimpleColorPickerUI : MonoBehaviour
         }
     }
 
+    private void EnsureTexturesInitialized()
+    {
+        if (_svTex == null)
+        {
+            GenerateHueTexture();
+            _svTex = new Texture2D(128, 128, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp };
+            if (svPanelImage != null) svPanelImage.texture = _svTex;
+            RebuildSVTexture();
+        }
+    }
+
     public void SetColor(Color color)
     {
+        EnsureTexturesInitialized();
         Color.RGBToHSV(color, out _h, out _s, out _v);
         if (hueSlider != null) hueSlider.SetValueWithoutNotify(_h);
         RebuildSVTexture();

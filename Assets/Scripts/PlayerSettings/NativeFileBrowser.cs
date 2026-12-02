@@ -95,12 +95,53 @@ public static class NativeFileBrowser
         return CreateCenterSquareSprite(tex);
     }
 
-    private static Sprite CreateCenterSquareSprite(Texture2D tex)
+    private static Sprite CreateCenterSquareSprite(Texture2D sourceTex)
     {
-        // 自动取中心最大正方形区域，避免玩家选了 16:9 壁纸导致圆形头像压扁
-        int size = Mathf.Min(tex.width, tex.height);
-        int x = (tex.width - size) / 2;
-        int y = (tex.height - size) / 2;
-        return Sprite.Create(tex, new Rect(x, y, size, size), new Vector2(0.5f, 0.5f), 100f);
+        // 1. 计算原图正中间最大正方形区域
+        int size = Mathf.Min(sourceTex.width, sourceTex.height);
+        int startX = (sourceTex.width - size) / 2;
+        int startY = (sourceTex.height - size) / 2;
+
+        // 2. 直接提取中心正方形区域像素，生成独立的 1:1 正方形 Texture2D
+        Color[] squarePixels = sourceTex.GetPixels(startX, startY, size, size);
+        Texture2D squareTex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        squareTex.SetPixels(squarePixels);
+        squareTex.Apply();
+
+        // 销毁临时的原始非正方形贴图释放内存
+        UnityEngine.Object.Destroy(sourceTex);
+
+        return Sprite.Create(squareTex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    /// <summary>
+    /// 将选中的图片裁剪为居中正方形 Sprite；persistToDisk 为 false 时仅留在内存中，不写入本地存档目录
+    /// </summary>
+    public static Sprite ImportAndCreateAvatarSprite(string sourcePath, out string savedFileName, bool persistToDisk = true)
+    {
+        savedFileName = "custom_avatar.png";
+        if (string.IsNullOrEmpty(sourcePath) || !File.Exists(sourcePath)) return null;
+
+        byte[] rawBytes = File.ReadAllBytes(sourcePath);
+        Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        if (!tex.LoadImage(rawBytes)) return null;
+
+        if (persistToDisk)
+        {
+            string destPath = Path.Combine(Application.persistentDataPath, savedFileName);
+            File.WriteAllBytes(destPath, tex.EncodeToPNG());
+        }
+
+        return CreateCenterSquareSprite(tex);
+    }
+
+    public static void DeleteSavedAvatar(string savedFileName)
+    {
+        if (string.IsNullOrEmpty(savedFileName)) return;
+        string path = Path.Combine(Application.persistentDataPath, savedFileName);
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
     }
 }

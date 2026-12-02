@@ -49,6 +49,8 @@ public class InkDialogueDriver : MonoBehaviour
 
     public event Action<string> OnGameEventTriggered;
 
+    private readonly Queue<string> _pendingEventsAfterLine = new Queue<string>();
+
     // 供 StoryScheduler 查询当前是否正在播对话、等选项或等 Lua 任务
     public bool IsBusy => _flowCoroutine != null || _activeAsyncDeliveries > 0 || _isWaitingForChoice || _isWaitingForLuaTask;
     public bool HasPendingWork => _isWaitingForChoice || _isWaitingForLuaTask || (_story != null && _story.canContinue);
@@ -60,6 +62,21 @@ public class InkDialogueDriver : MonoBehaviour
     private string _lastActiveChannel = "group_dh";
 
     private int _activeAsyncDeliveries = 0;
+
+    /// <summary>
+    /// 当前是否处于编辑器强制重开测试模式（此模式下所有存档与自定义头像仅留存在内存中，不写入磁盘）
+    /// </summary>
+    public bool IsEditorFreshTestMode
+    {
+        get
+        {
+#if UNITY_EDITOR
+            return forceFreshStartInEditor;
+#else
+            return false;
+#endif
+        }
+    }
 
     public struct LocalizedChoice
     {
@@ -91,6 +108,7 @@ public class InkDialogueDriver : MonoBehaviour
         if (forceFreshStartInEditor)
         {
             SaveManager.DeleteSave();
+            NativeFileBrowser.DeleteSavedAvatar("custom_avatar.png");
         }
 #endif
 
@@ -99,6 +117,9 @@ public class InkDialogueDriver : MonoBehaviour
             if (SaveManager.HasSave()) SaveManager.LoadSave();
             else SaveManager.CreateNewSave("overclock");
         }
+
+        // 确保开局时 playerProfile 同步为当前存档状态（强制重开测试时自动复位为 Guest_9941 与默认头像）
+        characterDatabase?.ApplyPlayerProfileFromSave();
 
         GameClock.Initialize(SaveManager.CurrentSave.virtualClockSeconds);
 
@@ -109,6 +130,7 @@ public class InkDialogueDriver : MonoBehaviour
         {
             _story.state.LoadJson(SaveManager.CurrentSave.inkStateJson);
             _currentKnotName = SaveManager.CurrentSave.currentActiveKnot;
+            SetStoryVariable("player_name", SaveManager.CurrentSave.playerNickname);
             CheckAndPresentChoices();
             if (!_isWaitingForChoice && _story.canContinue)
                 ResumeFlow();
@@ -136,14 +158,16 @@ public class InkDialogueDriver : MonoBehaviour
                 SaveManager.CurrentSave.triggeredEventIds.Add(eventId);
             }
 
-            // 拦截需要玩家交互才能继续的 UI 事件，复用 _isWaitingForLuaTask 暂停段落完结
             if (eventId == "open_nickname_input")
             {
                 _isWaitingForLuaTask = true;
-                SaveInkSnapshot();
+                // 延迟到当前台词真正发进群聊后再弹出窗口，避免抢跑
+                _pendingEventsAfterLine.Enqueue(eventId);
             }
-
-            OnGameEventTriggered?.Invoke(eventId);
+            else
+            {
+                OnGameEventTriggered?.Invoke(eventId);
+            }
         });
 
         _story.BindExternalFunction("recall", (string messageId) =>
@@ -162,6 +186,14 @@ public class InkDialogueDriver : MonoBehaviour
 
         _story.ChoosePathString(knotName);
         ResumeFlow();
+    }
+
+    public void SetStoryVariable(string varName, object value)
+    {
+        if (_story != null && _story.variablesState != null)
+        {
+            _story.variablesState[varName] = value;
+        }
     }
 
     public void ChooseOption(int choiceIndex)
@@ -269,7 +301,13 @@ public class InkDialogueDriver : MonoBehaviour
             }
 
             if (string.IsNullOrEmpty(rawLine))
+            {
+                while (_pendingEventsAfterLine.Count > 0)
+                {
+                    OnGameEventTriggered?.Invoke(_pendingEventsAfterLine.Dequeue());
+                }
                 continue;
+            }
 
             // --- 【新增 B】支持 "zephyr: 台词" 或 "t0ast[id=slip]: 台词" 简写前缀 ---
             int colonIdx = rawLine.IndexOf(':');
@@ -320,7 +358,7 @@ public class InkDialogueDriver : MonoBehaviour
                 // 提取冒号后的 stickerId 作为 contentKeyOrText 存入存档与消息记录
                 rawLine = rawLine.Substring(9, rawLine.Length - 10).Trim();
 
-                // 发情包不需要按字数慢慢打字，只需一个挑表情的短反应时间（例如 0.6s）
+                // 表情包不需要按字数慢慢打字，只需一个挑表情的短反应时间（例如 0.6s）
                 if (meta.typingDuration < 0f)
                 {
                     meta.typingDuration = 0.6f;
@@ -363,6 +401,14 @@ public class InkDialogueDriver : MonoBehaviour
                 yield return StartCoroutine(DeliverSingleLineRoutine(
                     _lastActiveChannel, meta, localizedText, effectiveTyping, isOverclock, isAsyncMode: false));
             }
+            _flowCoroutine = null;
+
+            while (_pendingEventsAfterLine.Count > 0)
+            {
+                OnGameEventTriggered?.Invoke(_pendingEventsAfterLine.Dequeue());
+            }
+
+            SaveInkSnapshot();
         }
 
         _flowCoroutine = null;
@@ -577,6 +623,8 @@ public class InkDialogueDriver : MonoBehaviour
 
     private void SaveInkSnapshot()
     {
+        if (IsEditorFreshTestMode) return; // 编辑器强制重开测试期间不往磁盘写快照
+
         if (SaveManager.CurrentSave != null && _story != null)
         {
             SaveManager.CurrentSave.inkStateJson = _story.state.ToJson();

@@ -3954,6 +3954,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 683871345}
+  - component: {fileID: 683871346}
   m_Layer: 5
   m_Name: Information_Setting
   m_TagString: Untagged
@@ -3986,6 +3987,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &683871346
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683871344}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &685732145
 GameObject:
   m_ObjectHideFlags: 0
@@ -5818,12 +5831,12 @@ MonoBehaviour:
   chatFeed: {fileID: 982257888}
   characterDatabase: {fileID: 11400000, guid: 6efcfb4dff9cfae469fcab685ffebe26, type: 2}
   overclockAmbientMultiplier: 0.25
-  overclockCoreMultiplier: 0.6
-  postPlayerChoiceReactionDelay: 0.65
-  zhSecondsPerChar: 0.65
-  enWordsPerMinute: 80
-  minAutoTypingSeconds: 1
-  maxAutoTypingSeconds: 6.5
+  overclockCoreMultiplier: 0.1
+  postPlayerChoiceReactionDelay: 0.5
+  zhSecondsPerChar: 0.25
+  enWordsPerMinute: 120
+  minAutoTypingSeconds: 0.65
+  maxAutoTypingSeconds: 5
 --- !u!1 &991239614
 GameObject:
   m_ObjectHideFlags: 0
@@ -9657,10 +9670,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   windowRoot: {fileID: 683871344}
-  windowCanvasGroup: {fileID: 0}
+  windowCanvasGroup: {fileID: 683871346}
   characterDatabase: {fileID: 11400000, guid: 6efcfb4dff9cfae469fcab685ffebe26, type: 2}
   chatFeed: {fileID: 982257888}
   nameInputField: {fileID: 1040059913}
+  txtErrorTip: {fileID: 0}
   btnSelectAvatar: {fileID: 1162268696}
   imgAvatarPreview: {fileID: 685732147}
   btnColorCircle: {fileID: 306951943}
