@@ -28,6 +28,9 @@ public class ChatMessageItemUI : MonoBehaviour
     [SerializeField] private VerticalLayoutGroup textColumnVerticalLayout;
     [SerializeField] private HorizontalLayoutGroup headerRowHorizontalLayout;
 
+    [Header("核心数据引用")]
+    [SerializeField] private CharacterDatabaseSO characterDatabase;
+
     private HorizontalLayoutGroup _rootLayout;
 
     private void Awake()
@@ -38,7 +41,7 @@ public class ChatMessageItemUI : MonoBehaviour
     public void Setup(CharacterProfileSO profile, string timestamp, string content, bool isGroupedWithPrevious)
     {
         if (txtMessageBody != null)
-            txtMessageBody.text = content;
+            txtMessageBody.text = FormatMentions(content, characterDatabase);
 
         bool showHeader = !isGroupedWithPrevious;
 
@@ -239,5 +242,51 @@ public class ChatMessageItemUI : MonoBehaviour
         if (!string.IsNullOrEmpty(profile.characterId) && text.Contains(profile.characterId))
             return text.Replace(profile.characterId, $"<color=#{hex}><b>{profile.characterId}</b></color>");
         return text;
+    }
+
+    /// <summary>
+    /// 将对话文本中的 "@displayName"（含玩家最新昵称与全部群成员）高亮为对应角色的主题色
+    /// </summary>
+    private string FormatMentions(string rawText, CharacterDatabaseSO db)
+    {
+        if (string.IsNullOrEmpty(rawText) || !rawText.Contains("@") || db == null)
+            return rawText;
+
+        // 收集所有有效档案（玩家 + NPC），按 displayName 长度降序排，防止前缀重名互相干扰
+        var profiles = new System.Collections.Generic.List<CharacterProfileSO>();
+        if (db.playerProfile != null && !string.IsNullOrWhiteSpace(db.playerProfile.displayName))
+            profiles.Add(db.playerProfile);
+
+        if (db.characters != null)
+        {
+            foreach (var p in db.characters)
+            {
+                if (p != null && p.characterId != "system" && !string.IsNullOrWhiteSpace(p.displayName))
+                    profiles.Add(p);
+            }
+        }
+
+        profiles.Sort((a, b) => b.displayName.Length.CompareTo(a.displayName.Length));
+
+        string result = rawText;
+        foreach (var profile in profiles)
+        {
+            string mentionToken = "@" + profile.displayName.Trim();
+            int idx = result.IndexOf(mentionToken, System.StringComparison.OrdinalIgnoreCase);
+            if (idx < 0) continue;
+
+            string hex = ColorUtility.ToHtmlStringRGB(profile.nameColor);
+            // 循环替换所有出现的 @displayName，并保留原大小写或统一用标准 displayName
+            int searchStart = 0;
+            while ((idx = result.IndexOf(mentionToken, searchStart, System.StringComparison.OrdinalIgnoreCase)) >= 0)
+            {
+                string matchedText = result.Substring(idx, mentionToken.Length);
+                string replacement = $"<color=#{hex}><b>{matchedText}</b></color>";
+                result = result.Remove(idx, mentionToken.Length).Insert(idx, replacement);
+                searchStart = idx + replacement.Length;
+            }
+        }
+
+        return result;
     }
 }

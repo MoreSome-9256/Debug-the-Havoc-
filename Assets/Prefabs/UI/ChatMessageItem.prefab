@@ -1018,3 +1018,4 @@ MonoBehaviour:
   rootHorizontalLayout: {fileID: 1523507257774232543}
   textColumnVerticalLayout: {fileID: 6563640440651565411}
   headerRowHorizontalLayout: {fileID: 7070285557126703901}
+  characterDatabase: {fileID: 11400000, guid: 6efcfb4dff9cfae469fcab685ffebe26, type: 2}
