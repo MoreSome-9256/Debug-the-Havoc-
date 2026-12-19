@@ -1,53 +1,46 @@
 using System;
-using System.Text;
-using UnityEngine;
 using MoonSharp.Interpreter;
 
 public class LuaSandboxRunner
 {
-    private StringBuilder _outputBuffer = new StringBuilder();
+    // 可选事件：当玩家代码通过 dh.send_chat() 发消息时抛出，供群聊系统监听
+    public event Action<string> OnChatMessageSent;
 
     public struct RunResult
     {
         public bool IsSuccess;
         public string Output;
+        public LuaRunContext Context;
     }
 
     public RunResult Execute(string code)
     {
-        _outputBuffer.Clear();
+        var ctx = new LuaRunContext();
 
         try
         {
-            // 1. 使用软沙盒预设：保留基础语法、表、字符串、数学库，屏蔽 IO/OS 等危险操作
+            // 软沙盒：屏蔽 IO/OS 等危险模块
             Script script = new Script(CoreModules.Preset_SoftSandbox);
 
-            // 2. 重定向 Lua 的 print() 到我们的 StringBuilder
-            script.Options.DebugPrint = msg =>
-            {
-                _outputBuffer.AppendLine(msg);
-            };
+            // 重定向 print()
+            script.Options.DebugPrint = msg => ctx.LogConsole(msg);
 
-            // 3. 挂载 dh 命名空间和首个测试函数 dh.ping()
-            Table dhTable = new Table(script);
-            dhTable["ping"] = (Func<string, int>)(target =>
-            {
-                string dest = string.IsNullOrEmpty(target) ? "dh-gateway.local" : target;
-                int latency = UnityEngine.Random.Range(18, 65);
-                _outputBuffer.AppendLine($"[DH-NET] PING {dest} ... {latency}ms");
-                return latency;
-            });
-            script.Globals["dh"] = dhTable;
+            // 注册 dh.* 函数库
+            DHApiLibrary.Register(script, ctx);
 
-            // 4. 执行玩家代码
+            // 执行玩家代码
             script.DoString(code);
+
+
+            string finalOutput = ctx.ConsoleOutput.Length > 0
+                ? ctx.ConsoleOutput.ToString().TrimEnd()
+                : "[OK] 执行完成（无输出）";
 
             return new RunResult
             {
                 IsSuccess = true,
-                Output = _outputBuffer.Length > 0
-                    ? _outputBuffer.ToString().TrimEnd()
-                    : "[OK] 执行完成（无输出）"
+                Output = finalOutput,
+                Context = ctx
             };
         }
         catch (SyntaxErrorException ex)
@@ -55,7 +48,8 @@ public class LuaSandboxRunner
             return new RunResult
             {
                 IsSuccess = false,
-                Output = $"[语法错误] {ex.DecoratedMessage}"
+                Output = $"[语法错误] {ex.DecoratedMessage}",
+                Context = ctx
             };
         }
         catch (ScriptRuntimeException ex)
@@ -63,7 +57,8 @@ public class LuaSandboxRunner
             return new RunResult
             {
                 IsSuccess = false,
-                Output = $"[运行错误] {ex.DecoratedMessage}"
+                Output = $"[运行错误] {ex.DecoratedMessage}",
+                Context = ctx
             };
         }
         catch (Exception ex)
@@ -71,7 +66,8 @@ public class LuaSandboxRunner
             return new RunResult
             {
                 IsSuccess = false,
-                Output = $"[系统异常] {ex.Message}"
+                Output = $"[系统异常] {ex.Message}",
+                Context = ctx
             };
         }
     }
