@@ -3,6 +3,7 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public class ChatChoicePanelUI : MonoBehaviour
 {
@@ -15,6 +16,10 @@ public class ChatChoicePanelUI : MonoBehaviour
 
     [Header("动效参数")]
     [SerializeField] private float showDuration = 0.22f;
+
+    [Header("选项悬停颜色")]
+    [SerializeField] private Color normalTextColor = new Color(0.65f, 0.65f, 0.65f, 1f); // 默认灰色
+    [SerializeField] private Color hoverTextColor = Color.white;                         // 悬停白色
 
     private TextMeshProUGUI[] _buttonTexts;
     private Tween _panelTween;
@@ -39,6 +44,22 @@ public class ChatChoicePanelUI : MonoBehaviour
                 if (answerButtons[i] != null)
                 {
                     _buttonTexts[i] = answerButtons[i].GetComponentInChildren<TextMeshProUGUI>(true);
+                    if (_buttonTexts[i] != null)
+                        _buttonTexts[i].color = normalTextColor;
+
+                    // 绑定鼠标悬停/离开事件
+                    int capturedIndex = i;
+                    EventTrigger trigger = answerButtons[i].gameObject.GetComponent<EventTrigger>();
+                    if (trigger == null)
+                        trigger = answerButtons[i].gameObject.AddComponent<EventTrigger>();
+
+                    var enterEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+                    enterEntry.callback.AddListener((_) => SetHoveredOption(capturedIndex));
+                    trigger.triggers.Add(enterEntry);
+
+                    var exitEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+                    exitEntry.callback.AddListener((_) => SetHoveredOption(-1));
+                    trigger.triggers.Add(exitEntry);
                 }
             }
         }
@@ -48,6 +69,18 @@ public class ChatChoicePanelUI : MonoBehaviour
 
         // 2. 绑定完成后再隐藏自身
         HideImmediate();
+    }
+
+    private void SetHoveredOption(int hoveredIndex)
+    {
+        if (_buttonTexts == null) return;
+        for (int i = 0; i < _buttonTexts.Length; i++)
+        {
+            if (_buttonTexts[i] != null)
+            {
+                _buttonTexts[i].color = (i == hoveredIndex) ? hoverTextColor : normalTextColor;
+            }
+        }
     }
 
     private void Start()
@@ -155,6 +188,7 @@ public class ChatChoicePanelUI : MonoBehaviour
             {
                 btn.gameObject.SetActive(false);
             }
+            SetHoveredOption(-1); // 每次新选项出现时先全部恢复灰色
         }
 
         Canvas.ForceUpdateCanvases();

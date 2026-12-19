@@ -292,6 +292,11 @@ public class ChatMessageFeedController : MonoBehaviour
             var stickerEntry = stickerDatabase != null ? stickerDatabase.GetSticker(record.contentKeyOrText) : null;
             itemUI.SetupAsSticker(profile, timeText, stickerEntry, isGrouped);
         }
+        else if (record.messageType == "code")
+        {
+            string timeText = FormatUnixToHHMM(record.timestamp);
+            itemUI.SetupAsCode(profile, timeText, record.contentKeyOrText, isGrouped);
+        }
         else
         {
             string timeText = FormatUnixToHHMM(record.timestamp);

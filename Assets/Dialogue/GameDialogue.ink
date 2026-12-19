@@ -222,7 +222,11 @@ zephyr: 对对对，你看到聊天窗口右下的Start了吗？绿色的那个
 zephyr: 点那个就打开代码编辑窗口了
 zephyr: 炫酷吧？
 xor: [sticker:error_happy]
-player: 看到了
+
+* [看到了]
+    -> after_see_window
+
+= after_see_window
 xor: 代码编辑器的窗口可能有点多哦，不过没关系，等正式用的时候很快就知道各自的功能啦(๑>ᴗ<๑)
 l6[async=0.5]: 这是我们的内置Lua沙盒
 zephyr: 哦对了，你先前听说过lua吗？
@@ -254,7 +258,7 @@ zephyr: 哦对了，你先前听说过lua吗？
 
 = intro_toast_arrives
 system: T0_blast 上线
-t0ast: 谁大晚上的在频道里刷屏，吵得我耳机里全是提示音
+t0ast: 谁这个点在频道里刷屏，吵得我耳机里全是提示音
 zephyr: 哟，大姐头巡视领地来了！
 t0ast: 这个叫{player_name}的是谁？
 t0ast: 算了我自己去翻聊天记录
@@ -269,11 +273,18 @@ zephyr: 不是姐们
 l6[async]: ？？？
 xor: [sticker:error_lol]
 t0ast: 玩笑归玩笑，但是我可不负责替你们擦屁股
-player: 放心我会保住你们的脑袋的lol
+* [放心我会保住你们的脑袋的lol]
 l6: 谢谢你哈
 zephyr[async]: 哦内盖
-player: 说起来我还有个问题
-player: 你们为什么会选择lua语言呢？
+
+* [说起来我还有个问题]
+    -> ask_why_lua_2
+
+= ask_why_lua_2
+* [你们为什么会选择lua语言呢？]
+    -> explain_why_lua
+
+= explain_why_lua
 zephyr: 好问题！
 zephyr: 这可是我们DH独家研发的独门流派——
 t0ast: 别听他吹牛
@@ -287,7 +298,69 @@ t0ast: 所以你要做的只是操作这些工具来达到目的
 t0ast: 就相当于你想看电视的时候，不需要自己造电视，也不需要自己录节目，直接动动遥控器就好
 t0ast: 而lua就是最适合用作遥控器的语言
 t0ast: 明白了吗？
-player: 大概理解了
+
+* [大概理解了]
+    -> understand_lua
+
+= understand_lua
 xor: t0ast酱非常有当老师的天赋哦(☆▽☆)
 t0ast: 闭嘴吧你
+-> lua_lesson_01_ping
+
+=== lua_lesson_01_ping ===
+zephyr: ok！铺垫结束进入正题！
+zephyr: 别紧张，我们从最基础的检测网络连通和发消息开始
+l6: 我把相关函数放在侧边栏的工具手册里了，点那个“TOOLS”应该就能看到
+l6: 用的时候记得加dh.的前缀
+
+* [kk]
+    -> lua_lesson_01_intro_ping
+
+= lua_lesson_01_intro_ping
+xor: 好哦！首先是ping()方法，这个是用来测试路由延迟的(*´∀`*)
+l6: 打过在线游戏就会知道，延迟肯定是越低越好
+l6: 过高的延迟会极大影响体验，甚至让连接直接断开
+t0ast: 这个方法会返回当前延迟的数值，让你判断连接质量
+
+* [什么叫“返回”？]
+    t0ast: @Zephyrus
+    zephyr: 到！
+    t0ast: 1+1等于几？
+    zephyr: 2！
+    t0ast: 这就是返回
+    -> lua_lesson_01_var
+
+* [明白了]
+    zephyr: ok这就好说了嘛
+    -> lua_lesson_01_var
+
+= lua_lesson_01_var
+xor: 不过呢，返回的当前延迟数值就像我的心意一样，必须被好好接收到才能生效哦( ु´•͈ᴗ•͈)◞♡
+zephyr: 所以我们需要一个容器去接收数值！
+zephyr: 容器的名字可以随便取
+t0ast: 实际上只能包含字母数字下划线，并且数字不能打头哈
+l6: 我建议你起一个能让人一眼看懂的变量名啊
+l6: 不要像某些人一样用“z_is_handsome”或者“qwq”@Zephyrus @^v^
+zephyr: 你懂什么
+xor[async]: 这是艺术~
+l6: 。。。
+zephyr: 那就管这个用来接收延迟的容器叫“delay”吧
+zephyr: [sticker:error_yes]
+zephyr: 所以想接收ping()的返回值的话，用
+zephyr: [code]local delay = dh.ping()
+zephyr: 就可以了
+zephyr: 简单吧？
+xor: 诶对了，看到前面那个 local 了吗？别被吓到哦~
+xor: 它的意思是这个变量只能在当前这段代码里用(=^‥^=)
+
+* [一定要加这个吗？为什么要限制在当前代码中？]
+    -> lua_lesson_01_local_explain
+
+= lua_lesson_01_local_explain
+t0ast: 倒也不是必须要加
+t0ast: 但不加的话，不同代码段里如果出现相同变量名就会出问题
+xor: [sticker:error_bug]
+xor: 随手加上养成好习惯啦~
+zephyr: gogogo去尝试一下先
+~ start_lua_task("task_01_ping")
 -> END

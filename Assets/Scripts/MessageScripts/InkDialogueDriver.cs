@@ -13,6 +13,9 @@ public class InkDialogueDriver : MonoBehaviour
     [Tooltip("勾选后：每次在编辑器点击 Play 都会删除旧存档，强制从 start 节点重新测试")]
     [SerializeField] private bool forceFreshStartInEditor = true;
 
+    [Tooltip("仅编辑器生效：填入具体 knot 名（如 lua_lesson_01_ping）后，点击 Play 直接从该段开始测试；留空则按正常流程启动")]
+    [SerializeField] private string debugStartKnot = "";
+
     [Header("核心引用")]
     [SerializeField] private InkFile inkStoryFile;
     [SerializeField] private TextAsset dialogueI18nCsv; // 可选：多语言翻译表
@@ -125,6 +128,15 @@ public class InkDialogueDriver : MonoBehaviour
 
         _story = new Story(inkStoryFile.storyJson);
         BindExternalFunctions();
+
+#if UNITY_EDITOR
+        if (!string.IsNullOrWhiteSpace(debugStartKnot))
+        {
+            Debug.Log($"[InkDialogueDriver] 调试直跳节点: {debugStartKnot}");
+            StartKnot(debugStartKnot.Trim());
+            return;
+        }
+#endif
 
         if (!string.IsNullOrEmpty(SaveManager.CurrentSave.inkStateJson))
         {
@@ -365,6 +377,20 @@ public class InkDialogueDriver : MonoBehaviour
                 }
             }
 
+            // --- 【新增】识别代码消息语法 "[code]..." 或 "`...`" ---
+            if (rawLine.StartsWith("[code]", StringComparison.OrdinalIgnoreCase))
+            {
+                meta.msgType = "code";
+                rawLine = rawLine.Substring(6).Trim();
+                if (meta.typingDuration < 0f) meta.typingDuration = 0.8f;
+            }
+            else if (rawLine.Length >= 2 && rawLine.StartsWith("`") && rawLine.EndsWith("`"))
+            {
+                meta.msgType = "code";
+                rawLine = rawLine.Substring(1, rawLine.Length - 2).Trim();
+                if (meta.typingDuration < 0f) meta.typingDuration = 0.8f;
+            }
+
             // --- 【修改 C】支持自动哈希 Key 查本地化表（免去手写 # loc:） ---
             string effectiveLocKey = !string.IsNullOrEmpty(meta.locKey)
                 ? meta.locKey
@@ -411,7 +437,7 @@ public class InkDialogueDriver : MonoBehaviour
             SaveInkSnapshot();
         }
 
-        _flowCoroutine = null;
+        // _flowCoroutine = null;
         SaveInkSnapshot();
 
         if (!_isWaitingForLuaTask)

@@ -31,11 +31,61 @@ public class ChatMessageItemUI : MonoBehaviour
     [Header("核心数据引用")]
     [SerializeField] private CharacterDatabaseSO characterDatabase;
 
+    [Header("代码块模块")]
+    [SerializeField] private GameObject codeBlockRoot;
+    [SerializeField] private TextMeshProUGUI txtCode;
+    [SerializeField] private Button btnCopyCode;
+    [SerializeField] private Image imgCopyIcon;           // 拖入 Btn_Copy 自身的 Image（或其子图标）
+    [SerializeField] private Sprite spriteCopyIcon;       // 默认复制图标
+    [SerializeField] private Sprite spriteCheckIcon;      // 复制成功后的对号图标
+    [SerializeField] private Color copyIconNormalColor = new Color(1f, 1f, 1f, 0.7f);
+    [SerializeField] private Color copyIconDoneColor = new Color(0.35f, 0.9f, 0.55f, 1f);
+
+    private string _rawCodeContent = "";
+    private Coroutine _copyFeedbackRoutine;
+
     private HorizontalLayoutGroup _rootLayout;
+
+    private Coroutine _alignRoutine;
 
     private void Awake()
     {
-        _rootLayout = GetComponent<HorizontalLayoutGroup>();
+        if (btnCopyCode != null)
+            btnCopyCode.onClick.AddListener(OnCopyCodeClicked);
+    }
+
+    private void OnCopyCodeClicked()
+    {
+        if (string.IsNullOrEmpty(_rawCodeContent)) return;
+
+        GUIUtility.systemCopyBuffer = _rawCodeContent;
+
+        if (_copyFeedbackRoutine != null) StopCoroutine(_copyFeedbackRoutine);
+        _copyFeedbackRoutine = StartCoroutine(CopyFeedbackRoutine());
+    }
+
+    private System.Collections.IEnumerator CopyFeedbackRoutine()
+    {
+        SetCopyIconState(isCopied: true);
+        yield return new WaitForSeconds(1.5f);
+        SetCopyIconState(isCopied: false);
+        _copyFeedbackRoutine = null;
+    }
+
+    private void SetCopyIconState(bool isCopied)
+    {
+        if (imgCopyIcon == null) return;
+
+        if (isCopied)
+        {
+            if (spriteCheckIcon != null) imgCopyIcon.sprite = spriteCheckIcon;
+            imgCopyIcon.color = copyIconDoneColor;
+        }
+        else
+        {
+            if (spriteCopyIcon != null) imgCopyIcon.sprite = spriteCopyIcon;
+            imgCopyIcon.color = copyIconNormalColor;
+        }
     }
 
     public void Setup(CharacterProfileSO profile, string timestamp, string content, bool isGroupedWithPrevious)
@@ -49,6 +99,7 @@ public class ChatMessageItemUI : MonoBehaviour
         if (headerRow != null) headerRow.SetActive(showHeader);
         if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(true);
         if (imgSticker != null) imgSticker.gameObject.SetActive(false);
+        if (codeBlockRoot != null) codeBlockRoot.SetActive(false);
 
         bool isPlayer = (profile != null && profile.characterId == "player");
         ApplySideAlignment(isPlayer);
@@ -111,8 +162,33 @@ public class ChatMessageItemUI : MonoBehaviour
 
         if (txtMessageBody != null)
         {
-            txtMessageBody.alignment = isPlayer ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft;
+            if (isPlayer)
+            {
+                // 先默认给 TopRight，防止单行短句在第一帧闪一下左边
+                txtMessageBody.alignment = TextAlignmentOptions.TopRight;
+                if (_alignRoutine != null) StopCoroutine(_alignRoutine);
+                _alignRoutine = StartCoroutine(UpdatePlayerTextAlignmentNextFrame());
+            }
+            else
+            {
+                if (_alignRoutine != null) StopCoroutine(_alignRoutine);
+                txtMessageBody.alignment = TextAlignmentOptions.TopLeft;
+            }
         }
+    }
+
+    private System.Collections.IEnumerator UpdatePlayerTextAlignmentNextFrame()
+    {
+        // 等一帧，确保 LayoutGroup 已经算出 txtMessageBody 的真实宽度
+        yield return null;
+        if (txtMessageBody != null)
+        {
+            txtMessageBody.ForceMeshUpdate();
+            txtMessageBody.alignment = (txtMessageBody.textInfo.lineCount <= 1)
+                ? TextAlignmentOptions.TopRight
+                : TextAlignmentOptions.TopLeft;
+        }
+        _alignRoutine = null;
     }
 
     /// <summary>
@@ -125,6 +201,7 @@ public class ChatMessageItemUI : MonoBehaviour
         if (headerRow != null) headerRow.SetActive(false);
         if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(true);
         if (imgSticker != null) imgSticker.gameObject.SetActive(false);
+        if (codeBlockRoot != null) codeBlockRoot.SetActive(false);
 
         if (leftColumnLayout != null)
             leftColumnLayout.minHeight = 0f;
@@ -163,6 +240,7 @@ public class ChatMessageItemUI : MonoBehaviour
         if (headerRow != null) headerRow.SetActive(false);
         if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(true);
         if (imgSticker != null) imgSticker.gameObject.SetActive(false);
+        if (codeBlockRoot != null) codeBlockRoot.SetActive(false);
 
         if (leftColumnLayout != null)
             leftColumnLayout.minHeight = 0f;
@@ -208,6 +286,34 @@ public class ChatMessageItemUI : MonoBehaviour
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// 渲染代码块消息（保留头像与 Header 合并规则，正文区切换为带复制按钮的代码框）
+    /// </summary>
+    public void SetupAsCode(CharacterProfileSO profile, string timeText, string codeContent, bool isGrouped)
+    {
+        // 先复用 Setup 初始化头像、名字、时间戳和顶部间距
+        Setup(profile, timeText, string.Empty, isGrouped);
+
+        if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(false);
+        if (imgSticker != null) imgSticker.gameObject.SetActive(false);
+
+        if (codeBlockRoot != null) codeBlockRoot.SetActive(true);
+
+        _rawCodeContent = codeContent;
+        if (txtCode != null)
+        {
+            txtCode.richText = false;
+            txtCode.text = codeContent;
+        }
+
+        if (_copyFeedbackRoutine != null)
+        {
+            StopCoroutine(_copyFeedbackRoutine);
+            _copyFeedbackRoutine = null;
+        }
+        SetCopyIconState(isCopied: false);
     }
 
     private string HighlightCharacterNames(string rawText, CharacterDatabaseSO db)
