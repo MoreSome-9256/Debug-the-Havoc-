@@ -273,7 +273,11 @@ zephyr: 不是姐们
 l6[async]: ？？？
 xor: [sticker:error_lol]
 t0ast: 玩笑归玩笑，但是我可不负责替你们擦屁股
+
 * [放心我会保住你们的脑袋的lol]
+    -> ask_why_lua_1
+
+= ask_why_lua_1
 l6: 谢谢你哈
 zephyr[async]: 哦内盖
 

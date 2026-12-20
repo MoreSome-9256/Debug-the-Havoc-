@@ -34,8 +34,22 @@ public class CodeEditorPrototypeUI : MonoBehaviour
         string code = codeInputField.text;
         var result = _runner.Execute(code);
 
-        // 根据成功/失败简单变个色
-        consoleOutputText.color = result.IsSuccess ? new Color(0.55f, 0.95f, 0.65f) : new Color(1f, 0.45f, 0.45f);
-        consoleOutputText.text = result.Output;
+        string finalOutput = result.Output;
+        bool isOk = result.IsSuccess;
+
+        if (LuaTaskManager.Instance != null)
+        {
+            var taskResult = LuaTaskManager.Instance.EvaluateCurrentRun(code, result);
+            if (taskResult.HasValue)
+            {
+                finalOutput += "\n\n" + taskResult.Value.Feedback;
+                isOk = isOk && taskResult.Value.IsPassed;
+            }
+        }
+
+        consoleOutputText.color = isOk
+            ? new Color(0.55f, 0.95f, 0.65f)
+            : new Color(1f, 0.45f, 0.45f);
+        consoleOutputText.text = finalOutput;
     }
 }
