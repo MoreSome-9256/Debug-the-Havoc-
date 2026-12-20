@@ -1,34 +1,41 @@
 using System;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
-// 临时占位！后期会根据实际情况修改
 public class CodeHistoryItemUI : MonoBehaviour
 {
-    [SerializeField] private Button btnRestore;
-    [SerializeField] private TextMeshProUGUI txtTimestamp;
-    [SerializeField] private TextMeshProUGUI txtCodeSnippet;
+    [SerializeField] private TMP_Text timeText;
+    [SerializeField] private TMP_Text statusText;
+    [SerializeField] private TMP_Text previewCodeText;
+    [SerializeField] private Button restoreButton;
 
-    private string _rawCode;
-
-    public void Setup(string timestamp, string rawCode, Action<string> onRestoreClicked)
+    public void Setup(CodeHistoryEntry entry, Action onRestoreClicked)
     {
-        _rawCode = rawCode;
+        if (timeText != null)
+            timeText.text = entry.timestamp;
 
-        if (txtTimestamp != null)
-            txtTimestamp.text = $"<b>[{timestamp}]</b>  <size=20><color=#FFFFFF66>点击载入</color></size>";
-
-        if (txtCodeSnippet != null)
+        if (statusText != null)
         {
-            txtCodeSnippet.richText = false;
-            txtCodeSnippet.text = rawCode;
+            statusText.text = entry.isSuccess ? "OK" : "ERR";
+            statusText.color = entry.isSuccess
+                ? new Color(0.36f, 1f, 0.55f)  // 荧光绿
+                : new Color(1f, 0.45f, 0.45f); // 柔和红
         }
 
-        if (btnRestore != null)
+        if (previewCodeText != null)
         {
-            btnRestore.onClick.RemoveAllListeners();
-            btnRestore.onClick.AddListener(() => onRestoreClicked?.Invoke(_rawCode));
+            // 取第一行非空代码做简短预览
+            string firstLine = entry.code.Split('\n')[0].Trim();
+            if (firstLine.Length > 36)
+                firstLine = firstLine.Substring(0, 36) + "...";
+            previewCodeText.text = firstLine;
+        }
+
+        if (restoreButton != null)
+        {
+            restoreButton.onClick.RemoveAllListeners();
+            restoreButton.onClick.AddListener(() => onRestoreClicked?.Invoke());
         }
     }
 }

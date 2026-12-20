@@ -92,16 +92,16 @@ public class LuaTaskManager : MonoBehaviour
     {
         _validators = new Dictionary<string, Func<string, LuaSandboxRunner.RunResult, TaskValidationResult>>
         {
-            { "task_01_ping", ValidateTask01Ping }
-            // 后续关卡在这里继续注册，例如：
-            // { "task_02_loot", ValidateTask02Loot },
+            { "task_01_ping", ValidateTask01Ping },
+            { "task_02_banner", ValidateTask02Banner }
         };
 
         _nextKnots = new Dictionary<string, string>
         {
             // 如果剧本里紧接着写了任务完成后的节点名，填在这里；
             // 目前剧本在 -> END 暂停，填好后续 knot 名即可自动跳转
-            { "task_01_ping", "" }
+            { "task_01_ping", "lua_lesson_02_banner" },
+            { "task_02_banner", "" }
         };
     }
 
@@ -212,5 +212,56 @@ public class LuaTaskManager : MonoBehaviour
         }
 
         return TaskValidationResult.Pass($"[TASK PASS] 节点连通成功！当前延迟: {pingCall.ReturnValue}ms");
+    }
+
+    private TaskValidationResult ValidateTask02Banner(string rawCode, LuaSandboxRunner.RunResult runResult)
+    {
+        // 1. 先排查运行/语法报错
+        if (!runResult.IsSuccess)
+        {
+            // 高频新手坑 A：用了中文全角引号 “ ” 或 ‘’
+            if (rawCode.Contains("“") || rawCode.Contains("”") || rawCode.Contains("‘") || rawCode.Contains("’"))
+            {
+                return TaskValidationResult.Fail("[TASK] 检测到中文引号啦！代码里的字符串必须用英文半角双引号 \" \" 包起来哦。");
+            }
+
+            // 高频新手坑 B：忘了加 dh. 前缀
+            if (Regex.IsMatch(rawCode, @"(?<!\.)\bwrite_banner\s*\("))
+            {
+                return TaskValidationResult.Fail("[TASK] 好像漏掉前缀啦！记得写成 dh.write_banner(\"你的内容\")");
+            }
+
+            // 高频新手坑 C：字符串拼接漏了点，或者括号里没加引号写了个裸英文词
+            if (runResult.Output.Contains("attempt to concatenate"))
+            {
+                return TaskValidationResult.Fail("[TASK] 用 .. 拼接时，记得确保被拼的变量已经有值了（比如先运行 local delay = dh.ping()）。");
+            }
+
+            return TaskValidationResult.Fail("[TASK] 代码运行报错了，先检查一下红色提示（常见原因：漏了英文双引号或右括号）吧。");
+        }
+
+        // 2. 检查运行时轨迹里是否真的调用了 dh.write_banner()
+        var bannerCalls = runResult.Context.CallLogs.Where(c => c.FunctionName == "dh.write_banner").ToList();
+        if (bannerCalls.Count == 0)
+        {
+            return TaskValidationResult.Fail("[TASK] 还没检测到 dh.write_banner() 的调用哦，去试试往测试面板上留句话吧！");
+        }
+
+        // 3. 检查是否至少有一次成功写入（排除传了空参/空字符串的情况）
+        var successCall = bannerCalls.LastOrDefault(c => c.ReturnValue == "true");
+        if (string.IsNullOrEmpty(successCall.FunctionName))
+        {
+            return TaskValidationResult.Fail("[TASK] dh.write_banner() 括号里不能留空哦，至少写点什么再运行吧！");
+        }
+
+        // 4. 彩蛋反馈：如果玩家真的把 dh.ping() 的 delay 拼上去了（结果里带数字），额外夸一句
+        bool usedPingTogether = runResult.Context.CallLogs.Any(c => c.FunctionName == "dh.ping")
+                                && Regex.IsMatch(successCall.Args, @"\d+");
+        if (usedPingTogether)
+        {
+            return TaskValidationResult.Pass($"[TASK PASS] 写入成功（还顺手带上了延迟数据，很酷哦！）-> \"{successCall.Args}\"");
+        }
+
+        return TaskValidationResult.Pass($"[TASK PASS] 写入权限验证通过！面板已显示: \"{successCall.Args}\"");
     }
 }

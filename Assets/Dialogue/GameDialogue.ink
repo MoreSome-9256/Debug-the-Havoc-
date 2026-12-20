@@ -354,17 +354,41 @@ zephyr: 所以想接收ping()的返回值的话，用
 zephyr: [code]local delay = dh.ping()
 zephyr: 就可以了
 zephyr: 简单吧？
-xor: 诶对了，看到前面那个 local 了吗？别被吓到哦~
-xor: 它的意思是这个变量只能在当前这段代码里用(=^‥^=)
-
-* [一定要加这个吗？为什么要限制在当前代码中？]
-    -> lua_lesson_01_local_explain
-
-= lua_lesson_01_local_explain
-t0ast: 倒也不是必须要加
-t0ast: 但不加的话，不同代码段里如果出现相同变量名就会出问题
+xor: 对了，最前面的local是防撞车用的哦！加了它，这个变量就只在这段代码里生效~
+t0ast：新手养成加local的习惯，不然代码写得更复杂后会出问题
 xor: [sticker:error_bug]
-xor: 随手加上养成好习惯啦~
-zephyr: gogogo去尝试一下先
+l6：行了，第一次写先照猫画虎，敲完点RUN试试
+Z：gogogo试一下！
 ~ start_lua_task("task_01_ping")
+-> END
+
+=== lua_lesson_02_banner ===
+zephyr: 漂亮！延迟正常，节点通畅！
+xor: 耶！恭喜 {player_name} 酱正式拿到第一个返回值~ (ﾉ>ω<)ﾉ
+t0ast: 行了，别光顾着在自己终端里自嗨。既然能读到数据，顺手再测一下“写入”权限
+t0ast: 下一个函数叫dh.write_banner()，就在工具手册dh.ping()下面
+
+* [这个功能的意思是往测试面板上留字吗？]
+    -> lua_lesson_02_banner_explain
+
+= lua_lesson_02_banner_explain
+zephyr: 对头！
+zephyr: 就是往目标面板上留字，顺便验证一下有没有修改对方页面的权限
+zephyr: 我们就是用这个在别人网站首页喊话的
+zephyr: 帅不帅
+zephyr: [sticker:error_explode]
+l6: [sticker:error_speechless]
+t0ast: 跟刚才空着括号的dh.ping()不一样，这次你得在括号里也加内容
+t0ast: 括号里放的就是你要写在面板上的东西
+l6: 这叫“传参数”
+l6: 注意啊，想让电脑把一句话当成纯文字而不是变量名，必须用英文半角的双引号把它包起来
+l6: 像这样：
+l6: [code]dh.write_banner("Hello from DH!")
+xor: 对了！如果你想把刚才测出来的 delay 也一块儿写上去装个酷的话，Lua里可以用两个点..把文字和变量拼起来哦！( •̀ ω •́ )✧
+zephyr: 对对对，比如这样：
+zephyr: [code]dh.write_banner("Ping: " .. delay .. "ms")
+l6: 这里的delay可不能加引号哈
+l6: 不然显示出来的就是“delay”这个词，而不是得到的测试数据了
+t0ast: 嘛，规则就是这样。随便写句什么测试一下吧
+~ start_lua_task("task_02_banner")
 -> END

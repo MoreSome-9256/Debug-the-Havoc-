@@ -9,6 +9,8 @@ public class CodeEditorPrototypeUI : MonoBehaviour
     [SerializeField] private Button runButton;
     [SerializeField] private TMP_Text consoleOutputText;
 
+    [SerializeField] private CodeWindowController codeWindowController;
+
     private LuaSandboxRunner _runner;
 
     private void Awake()
@@ -19,12 +21,6 @@ public class CodeEditorPrototypeUI : MonoBehaviour
         {
             runButton.onClick.AddListener(OnClickRun);
         }
-
-        // 预填一段测试代码，方便直接点运行
-        /*if (codeInputField != null && string.IsNullOrEmpty(codeInputField.text))
-        {
-            codeInputField.text = "local delay = dh.ping()\nprint(\"当前延迟: \" .. delay .. \"ms\")";
-        }*/
     }
 
     public void OnClickRun()
@@ -45,6 +41,12 @@ public class CodeEditorPrototypeUI : MonoBehaviour
                 finalOutput += "\n\n" + taskResult.Value.Feedback;
                 isOk = isOk && taskResult.Value.IsPassed;
             }
+        }
+
+        // 只在这里记录一次历史
+        if (codeWindowController != null)
+        {
+            codeWindowController.RecordToHistory(code, isOk);
         }
 
         consoleOutputText.color = isOk

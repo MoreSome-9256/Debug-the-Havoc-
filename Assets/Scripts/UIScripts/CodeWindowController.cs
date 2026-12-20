@@ -79,7 +79,6 @@ public class CodeWindowController : DraggableWindow
             btnRun.onClick.AddListener(() =>
             {
                 string code = inputCodeEditor != null ? inputCodeEditor.text : string.Empty;
-                RecordToHistory(code);
                 SwitchEditorTab(showConsole: true, immediate: false);
                 OnRunCodeClicked?.Invoke(code);
             });
@@ -127,26 +126,61 @@ public class CodeWindowController : DraggableWindow
             SyncCursorPosition(rightActiveCursor, _targetRightTab, immediate: true);
     }
 
-    private void RecordToHistory(string code)
+    [SerializeField] private int maxHistoryCount = 30;
+    private string _lastRecordedCode = "";
+
+    public void RecordToHistory(string code, bool isSuccess)
     {
         if (string.IsNullOrWhiteSpace(code) || contentHistory == null || historyItemPrefab == null)
             return;
 
-        string timestamp = DateTime.Now.ToString("HH:mm:ss");
+        // 连续提交完全相同的代码时，不重复新增，只更新最上面那条的状态/时间
+        if (code == _lastRecordedCode && contentHistory.childCount > 0)
+        {
+            var topItem = contentHistory.GetChild(0).GetComponent<CodeHistoryItemUI>();
+            if (topItem != null)
+            {
+                var updatedEntry = new CodeHistoryEntry
+                {
+                    timestamp = DateTime.Now.ToString("HH:mm:ss"),
+                    code = code,
+                    isSuccess = isSuccess
+                };
+                topItem.Setup(updatedEntry, () => RestoreHistoryCode(code));
+                return;
+            }
+        }
+
+        _lastRecordedCode = code;
+
+        var entry = new CodeHistoryEntry
+        {
+            timestamp = DateTime.Now.ToString("HH:mm:ss"),
+            code = code,
+            isSuccess = isSuccess
+        };
+
         CodeHistoryItemUI item = Instantiate(historyItemPrefab, contentHistory);
         item.transform.SetAsFirstSibling();
+        item.Setup(entry, () => RestoreHistoryCode(entry.code));
 
-        item.Setup(timestamp, code, restoredCode =>
+        // 超过上限时，删掉最旧的（排在最底部的）
+        while (contentHistory.childCount > maxHistoryCount)
         {
-            if (inputCodeEditor != null)
-            {
-                inputCodeEditor.text = restoredCode;
-                RebuildCodeScrollLayout();
-            }
-            SwitchEditorTab(showConsole: true, immediate: false);
-        });
+            Destroy(contentHistory.GetChild(contentHistory.childCount - 1).gameObject);
+        }
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(contentHistory);
+    }
+
+    private void RestoreHistoryCode(string restoredCode)
+    {
+        if (inputCodeEditor != null)
+        {
+            inputCodeEditor.text = restoredCode;
+            RebuildCodeScrollLayout();
+        }
+        SwitchEditorTab(showConsole: true, immediate: false);
     }
 
     private void RebuildCodeScrollLayout()
