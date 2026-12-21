@@ -13192,7 +13192,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 7.502948}
+  m_AnchoredPosition: {x: 0, y: 9.705183}
   m_SizeDelta: {x: 0, y: 300}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &857579981531473771
@@ -13483,8 +13483,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 7.50307}
-  m_SizeDelta: {x: 0, y: 300}
+  m_AnchoredPosition: {x: 0, y: 0.00022967583}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &1066565714041285765
 CanvasRenderer:
@@ -14078,6 +14078,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1046048968020517808}
+  - component: {fileID: 1839812634960447077}
+  - component: {fileID: 1839812634960447076}
   m_Layer: 5
   m_Name: Content
   m_TagString: Untagged
@@ -14085,6 +14087,46 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1839812634960447076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839812634960447075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_HorizontalFit: 0
+  m_VerticalFit: 2
+--- !u!114 &1839812634960447077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839812634960447075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding:
+    m_Left: 5
+    m_Right: 15
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 0
+  m_Spacing: 10
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 1
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &1841343496119761848
 GameObject:
   m_ObjectHideFlags: 0
@@ -16878,7 +16920,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 2436386467367133072}
   m_Direction: 2
   m_Value: 0
-  m_Size: 0.9702133
+  m_Size: 0.96424216
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -16964,7 +17006,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1682342594976047276}
   m_Direction: 2
   m_Value: 0
-  m_Size: 0.9702133
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -19797,6 +19839,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4468937243327934113}
+  - component: {fileID: 6824271802727705046}
   m_Layer: 5
   m_Name: Left_SidePanel
   m_TagString: Untagged
@@ -19804,6 +19847,34 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &6824271802727705046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6824271802727705045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae03cc6375619d041b7cd83e73d8efeb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  contentTools: {fileID: 1046048968020517808}
+  toolItemPrefab: {fileID: 8901926140389505064, guid: 56dade080ab47764cb6b180c2f8aa9fb, type: 3}
+  codeInputField: {fileID: 4189453690409455309}
+  tools:
+  - id: dh.ping
+    signature: dh.ping()
+    descZh: "\u68C0\u6D4B\u5F53\u524D\u7F51\u5173\u8282\u70B9\u7684\u8DEF\u7531\u5EF6\u8FDF\uFF0C\u8FD4\u56DE\u6BEB\u79D2\u6570\u503C\u3002"
+    descEn: Measures gateway routing latency and returns ms.
+    exampleCode: local delay = dh.ping()
+    unlockedByDefault: 0
+  - id: dh.write_banner
+    signature: dh.write_banner(msg)
+    descZh: "\u5411\u76EE\u6807\u8282\u70B9\u7684\u72B6\u6001\u9762\u677F\u5199\u5165\u6587\u672C\uFF08\u8BB0\u5F97\u7528\u82F1\u6587\u53CC\u5F15\u53F7\uFF09\u3002"
+    descEn: Writes a message to the target node's banner.
+    exampleCode: dh.write_banner("Hello from DH!")
+    unlockedByDefault: 0
 --- !u!114 &6832342238690422113
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21934,7 +22005,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 6467175633737231013}
   m_Direction: 2
   m_Value: 0
-  m_Size: 0.9276606
+  m_Size: 0.91315943
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -21963,7 +22034,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 7.50307}
+  m_AnchoredPosition: {x: 0, y: 9.705286}
   m_SizeDelta: {x: 0, y: 300}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &8765266071046876548

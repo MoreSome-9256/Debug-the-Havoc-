@@ -176,6 +176,14 @@ public class InkDialogueDriver : MonoBehaviour
                 // 延迟到当前台词真正发进群聊后再弹出窗口，避免抢跑
                 _pendingEventsAfterLine.Enqueue(eventId);
             }
+            else if (eventId.StartsWith("unlock_tool:"))
+            {
+                string toolId = eventId.Substring("unlock_tool:".Length).Trim();
+                if (DHToolsManualUI.Instance != null)
+                {
+                    DHToolsManualUI.Instance.UnlockTool(toolId);
+                }
+            }
             else
             {
                 OnGameEventTriggered?.Invoke(eventId);

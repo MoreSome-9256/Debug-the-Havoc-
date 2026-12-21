@@ -315,6 +315,8 @@ t0ast: 闭嘴吧你
 zephyr: ok！铺垫结束进入正题！
 zephyr: 别紧张，我们从最基础的检测网络连通和发消息开始
 l6: 我把相关函数放在侧边栏的工具手册里了，点那个“TOOLS”应该就能看到
+~ trigger_event("unlock_tool:dh.ping")
+~ trigger_event("unlock_tool:dh.write_banner")
 l6: 用的时候记得加dh.的前缀
 
 * [kk]
