@@ -101,7 +101,7 @@ public class LuaTaskManager : MonoBehaviour
             // 如果剧本里紧接着写了任务完成后的节点名，填在这里；
             // 目前剧本在 -> END 暂停，填好后续 knot 名即可自动跳转
             { "task_01_ping", "lua_lesson_02_banner" },
-            { "task_02_banner", "" }
+            { "task_02_banner", "lua_lesson_02_done" }
         };
     }
 

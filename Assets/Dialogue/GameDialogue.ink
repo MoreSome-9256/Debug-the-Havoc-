@@ -17,7 +17,8 @@ zephyr: 大神都这样，返璞归真懂不懂！
 zephyr: 别理他，那家伙写他那个意识流独立游戏写魔怔了，看谁都像 NPC
 zephyr: 我是Zephyr，这摊子的主理人
 l6: 主理人还在追我（
-zephyr: 闲话少说，4x4应该跟你说过报酬了吧？虽然是按单结，但只要活漂亮，我们绝不亏待，加密货币秒到账！
+xor: 我是^v^！你可以叫我异或酱(*°▽°*)
+zephyr: 4x4应该跟你说过报酬了吧？虽然是按单结，但只要活漂亮，我们绝不亏待，加密货币秒到账！
 
 * [等等，你们是不是认错人了？我不认识4x4啊]
     zephyr: 懂懂懂，保密协议嘛！
@@ -48,6 +49,8 @@ xor[async=0.3]: sos哈哈哈哈哈哈哈哈哈哈哈哈
 xor: Zephyr君对着纯路人单方面输出了半天加密货币报酬和保密协议哦(⁄ ⁄•⁄ω⁄•⁄ ⁄)
 zephyr: 啊这这这，这是技术性失误！纯属技术性失误！
 l6: 行了，既然是误闯进来的普通网友，赶紧把端口封了让人家走吧，别把人卷进麻烦里
+xor: 等等，人家好像还没弄清楚自己到底进了什么地方呢www
+zephyr: 咳……简单来说，你现在看到的是一个不太方便公开介绍的技术交流群
 
 * [等等，所以你们不是arg策划？你们是真的黑客？！]
     zephyr[id=z_hacker_slip]: 我们当然是黑客！
@@ -73,7 +76,9 @@ zephyr: 原本就忙不过来啊。不如
 l6: 就算缺人手，也不能让完全没接触过咱们系统的路人顶上吧？万一ta连lua都不会写呢？
 xor: 不会写可以教嘛www这次外援的活原本也不复杂，我包教包会的哦٩(ˊᗜˋ)و✧
 zephyr: 没错！用咱们搭好的现成网关沙盒，套个模板改几个参数就能跑
-zephyr: @Guest_9941 怎么说？
+zephyr: @{player_name} 我们做的事是不一定干净
+zephyr: 但一定好玩！！
+zephyr: 怎么说？
 
 * [……我完全没写过lua，确定不会拖你们后腿？]
     xor: 没关系没关系！我们会好好教你的(๑•̀ω•́)ノ
@@ -82,6 +87,7 @@ zephyr: @Guest_9941 怎么说？
 
 * [那好吧，我试试……出了事我可不背锅啊]
     zephyr: 哎痛快！我就喜欢你这脾气.jpg
+    xor[async]: 耶耶耶快来和本小姐一起征服世界吧(=｀ω´=)
     zephyr: 报酬绝对少不了你的，等这票干完直接给你转一笔够你买十台顶配显卡的币！
     l6: 你少吹牛了，你那个交易机器人昨天刚爆仓……不过基本的辛苦费还是付得起的。
     -> intro_nickname
@@ -248,7 +254,7 @@ zephyr: 哦对了，你先前听说过lua吗？
     l6: ……其实这玩意儿在游戏圈比在黑客圈出名多了
     xor[async=0.4]: “lua”在葡萄牙语里是“月亮”的意思哦(*´∀`*)
     xor: 它是一种超级轻量、语法像英语句子一样简单的脚本语言~
-    xor: 平时经常被塞进各种游戏里做 Mod 或者写剧情逻辑，比如《魔兽世界》的插件、《罗布乐思》还有《以撒的结合》Mod 全都是用它写的！( •̀ ω •́ )✧
+    xor: 平时经常被塞进各种游戏里做 Mod 或者写剧情逻辑，比如 Roblox 的 Luau、魔兽世界插件，还有以撒的结合的Mod( •̀ ω •́ )✧
     l6: 对对，你玩过吗？我建议你去看看以撒的api，特别好的逻辑
     xor: 哦哟哦哟L6来劲了(๑•̀ω•́)
     zephyr[async]: @LennoSix 以撒领域大神
@@ -268,7 +274,10 @@ l6: 虽然但是……感觉这次咱要做的事也不复杂吧？
 l6: 而且原本就缺人手……
 t0ast: 算了，看完聊天记录了，感觉这人还算靠谱
 zephyr: 对吧对吧
-t0ast: @{player_name} 认真点，否则真出了问题我把Z和L6的脑袋拧下来
+t0ast: @{player_name} 我看了你解开那三道谜题的过程
+t0ast: 至少不是靠瞎试撞出来的
+t0ast: 不过这只能证明你的逻辑能力，不能证明你会写代码。所以，先把基础操作学会
+t0ast: 否则真出了问题我把Z和L6的脑袋拧下来
 zephyr: 不是姐们
 l6[async]: ？？？
 xor: [sticker:error_lol]
@@ -294,6 +303,11 @@ zephyr: 这可是我们DH独家研发的独门流派——
 t0ast: 别听他吹牛
 t0ast: 还能为什么，因为某个写独立游戏写魔怔的家伙嫌重新搭轮子太麻烦，直接把自己游戏引擎里的脚本沙盒原封不动搬过来当网关用了呗
 l6: 喂。。。
+l6: 我为了处理状态隔离和异常回滚折腾了两个晚上
+zephyr: 知道知道，你的宝贝代码
+l6: 上次是谁把测试环境搞崩了？
+zephyr: ……我们能不能跳过这段历史？
+xor: 如果要从地球人的视角解释的话~
 xor: lua体积小，速度快，传参也很自由(=｀ω´=)
 zephyr: 最关键的是——它轻量无依赖、嵌入式移植性拉满，连我喝醉了都能闭着眼睛写通回调！
 t0ast: 你们几个，既然知道{player_name}没什么代码基础，能不能用人话给人家解释？
@@ -323,9 +337,11 @@ l6: 用的时候记得加dh.的前缀
     -> lua_lesson_01_intro_ping
 
 = lua_lesson_01_intro_ping
-xor: 好哦！首先是ping()方法，这个是用来测试路由延迟的(*´∀`*)
+xor: 好哦！首先是ping()方法，这个是用来测试节点连接延迟的(*´∀`*)
 l6: 打过在线游戏就会知道，延迟肯定是越低越好
 l6: 过高的延迟会极大影响体验，甚至让连接直接断开
+l6: 不过这里测的是RTT，不是你电脑自带的ICMP ping
+t0ast: 简单来说，就是从我们发出请求，到收到响应之间经过的时间
 t0ast: 这个方法会返回当前延迟的数值，让你判断连接质量
 
 * [什么叫“返回”？]
@@ -356,7 +372,7 @@ zephyr: 所以想接收ping()的返回值的话，用
 zephyr: [code]local delay = dh.ping()
 zephyr: 就可以了
 zephyr: 简单吧？
-xor: 对了，最前面的local是防撞车用的哦！加了它，这个变量就只在这段代码里生效~
+xor: 对了，最前面的local是防撞车用的哦！加了它，这个变量就只在这个代码块里生效~
 t0ast：新手养成加local的习惯，不然代码写得更复杂后会出问题
 xor: [sticker:error_bug]
 l6：行了，第一次写先照猫画虎，敲完点RUN试试
@@ -375,8 +391,8 @@ t0ast: 下一个函数叫dh.write_banner()，就在工具手册dh.ping()下面
 
 = lua_lesson_02_banner_explain
 zephyr: 对头！
-zephyr: 就是往目标面板上留字，顺便验证一下有没有修改对方页面的权限
-zephyr: 我们就是用这个在别人网站首页喊话的
+zephyr: 就是往咱们自己的沙盒测试面板上留字，模拟一下拿到写权限接口后的操作
+zephyr: 等以后真有已授权或者已经拿到写权限的测试页，也是这么留横幅的
 zephyr: 帅不帅
 zephyr: [sticker:error_explode]
 l6: [sticker:error_speechless]
@@ -386,11 +402,99 @@ l6: 这叫“传参数”
 l6: 注意啊，想让电脑把一句话当成纯文字而不是变量名，必须用英文半角的双引号把它包起来
 l6: 像这样：
 l6: [code]dh.write_banner("Hello from DH!")
-xor: 对了！如果你想把刚才测出来的 delay 也一块儿写上去装个酷的话，Lua里可以用两个点..把文字和变量拼起来哦！( •̀ ω •́ )✧
+xor: 对了！如果你想把刚才测出来的delay也一块儿写上去装个酷的话，Lua里可以用两个点..把文字和变量拼起来哦！( •̀ ω •́ )✧
 zephyr: 对对对，比如这样：
 zephyr: [code]dh.write_banner("Ping: " .. delay .. "ms")
 l6: 这里的delay可不能加引号哈
 l6: 不然显示出来的就是“delay”这个词，而不是得到的测试数据了
 t0ast: 嘛，规则就是这样。随便写句什么测试一下吧
 ~ start_lua_task("task_02_banner")
+-> END
+
+=== lua_lesson_02_done ===
+xor: 好哦(*´∀`*)又完成了一项
+xor: {player_name} 酱很有天分嘛www
+l6: [sticker:error_yes]
+zephyr: [sticker:error_yes]
+
+* [谢谢（？）不过我还是有点没搞懂]
+    -> ask_real_mission
+
+= ask_real_mission
+* [你们一开始说的“任务”，到底是什么？]
+    zephyr: 啊哈，这么快就进入状态了
+    zephyr: 坐下来听好喽——
+    -> mission_aethercorp_intro
+
+* [你们不是黑客吗？那你们真正要做的可不止这些吧？]
+    xor: 哇哦，很敏锐嘛！当然不止往测试面板上写 Hello World 啦~( •̀ ω •́ )✧
+    zephyr: 刚刚只是热身，现在要动真格了
+    zephyr: [sticker:error_look]
+    -> mission_aethercorp_intro
+
+= mission_aethercorp_intro
+zephyr: 我们的目标，是AetherCorp旗下刚收购的那个智慧校园子公司AetherEdu的公开边缘节点
+
+* [AetherCorp？]
+    -> mission_aethercorp_detail
+
+= mission_aethercorp_detail
+xor: 是一个天天发通稿吹自己“AI 赋能未来”，背地里全网疯抢数据的科技巨头(¬_¬)
+zephyr: 狗屁科技巨头
+t0ast[async]: 我们怀疑他们最近的公开接口有鬼
+t0ast: 打算看看他们的公开存储桶和目录索引里到底暴露了什么配置
+l6: 准确来说，今晚只是第一阶段：外围侦察与数据筛选
+l6: 不尝试绕过访问控制，不修改任何配置，也不触碰核心数据库
+l6: 今晚只检查公开暴露的资产和允许访问的资源
+l6: 把里面的元数据、配置文件和哈希值筛一遍
+xor[async=0.4]: 听起来是不是超温和的说？就像去人家院子门口翻翻垃圾桶一样~(≧∇≦)ﾉ
+t0ast: ……你这比喻真让人下头
+
+* [你们为什么要这样做？]
+    -> mission_reason_why
+
+* [选出来的文件会有什么用处？]
+    -> mission_reason_files
+
+= mission_reason_why
+l6: 什么为什么，为什么盯上AetherCorp还是为什么当黑客？
+xor: 前者的答案是我们看他们不顺眼啦(=｀ω´=)
+zephyr: 我们看任何资本家都不顺眼
+xor: @Zephyrus 也包括VaneTech吗（笑
+zephyr: 如果不是Eli能一直薅他们的羊毛我们早就对VaneTech和老登重拳出击了好吗
+zephyr: 我们是要做一番大事业的
+l6: 少吹吧你
+t0ast: @{player_name} 你别听他装高尚了，这家伙纯纯乐子人来的
+t0ast: 选中AetherCorp只是因为他们有可疑的，值得深挖的点，仅此而已
+xor: 至于“为什么当黑客”，这个问题就相当深奥啦(๑•̀ω•́)
+xor: 因为我们是为了爱与和平战斗的光之美少女！
+l6: 你也不简单
+l6: 我没说过我是黑客啊，我只是个平平无奇的游戏开发者然后被他们拉进来了
+zephyr: 因为害怕对方是网警卫而光速切割的L6 belike
+l6: 哎我草我不是这个意思
+xor[async]: [sticker:error_lol]
+zephyr: 因为当黑客很酷，就这么简单
+zephyr: [sticker:error_explode]
+-> END
+
+= mission_reason_files
+t0ast: 我们会用这些文件分析这家公司到底干了什么
+xor: 说不定能够石锤他们偷偷抓数据的猫腻哦( •̀ ω •́ )✧
+zephyr: 然后来个大曝光
+zephyr: [sticker:error_explode]
+
+* [诶，你们不拿着黑料勒索吗]
+    -> mission_reason_no_blackmail
+
+= mission_reason_no_blackmail
+zephyr: 勒索太low了好吧？给人一种“就是冲着钱来的”的感觉
+zephyr: 我们可是要成为superhero的人
+zephyr: 而且哥不缺钱
+xor: 偷偷说一声，Z君你加杠杆买的那个币，好像刚刚跌了(´･ω･`)
+zephyr: 卧槽？？！
+zephyr: 我得去看一眼，告辞！
+l6: [sticker:error_speechless]
+t0ast[async]: [sticker:error_speechless]
+l6: 说实话就是，勒索搞不好恐怕真的会进去
+l6: DH只是大家为了好玩建立的组织，搞敲诈勒索翻车了就太得不偿失了
 -> END
