@@ -41,6 +41,17 @@ public class InkDialogueDriver : MonoBehaviour
     [SerializeField] private float minAutoTypingSeconds = 1.0f;
     [SerializeField] private float maxAutoTypingSeconds = 6.5f;
 
+    // 预读缓存：用于支持写在普通行后面的 [async] / [async=x]
+    private bool _hasPrefetchedLine = false;
+    private string _prefetchedLine;
+    private List<string> _prefetchedTags;
+
+    // 防止预读下一行时提前触发 start_lua_task
+    private string _pendingLuaTaskAfterLine = null;
+
+    private readonly Dictionary<string, Queue<int>> _speakerQueues = new Dictionary<string, Queue<int>>();
+    private int _deliveryTicketSeed = 0;
+
     // UI 事件：通知底部选项栏弹出分支选项（选项列表已做好 I18N 翻译）
     public event Action<string, List<LocalizedChoice>> OnChoicesPresented;
     public event Action OnChoicesCleared;
@@ -159,8 +170,7 @@ public class InkDialogueDriver : MonoBehaviour
         _story.BindExternalFunction("start_lua_task", (string taskId) =>
         {
             _isWaitingForLuaTask = true;
-            SaveInkSnapshot();
-            OnLuaTaskRequested?.Invoke(taskId);
+            _pendingLuaTaskAfterLine = taskId; // 等当前这一波对话发完后再弹出任务
         });
 
         _story.BindExternalFunction("trigger_event", (string eventId) =>
@@ -197,8 +207,17 @@ public class InkDialogueDriver : MonoBehaviour
         });
     }
 
+    private void ClearPrefetch()
+    {
+        _hasPrefetchedLine = false;
+        _prefetchedLine = null;
+        _prefetchedTags = null;
+    }
+
     public void StartKnot(string knotName)
     {
+        ClearPrefetch();
+
         _currentKnotName = knotName;
         _isWaitingForLuaTask = false;
         _isWaitingForChoice = false;
@@ -255,6 +274,8 @@ public class InkDialogueDriver : MonoBehaviour
 
     public void CompleteLuaTask(string nextKnot = null)
     {
+        ClearPrefetch();
+
         _isWaitingForLuaTask = false;
         if (!string.IsNullOrEmpty(nextKnot))
         {
@@ -281,171 +302,73 @@ public class InkDialogueDriver : MonoBehaviour
             yield return new WaitForSeconds(GetAdjustedTime(initialDelay, isAmbient: false, isOverclock));
         }
 
-        while (_story.canContinue && !_isWaitingForLuaTask)
+        while ((_hasPrefetchedLine || _story.canContinue) && !_isWaitingForLuaTask)
         {
-            string rawLine = _story.Continue().Trim();
-            List<string> tags = _story.currentTags;
-
-            ParsedLineMeta meta = ParseTags(tags);
-
-            // --- 【新增 A】支持 @频道名 简写行（例如 "@zephyr" 或 "@group_dh"） ---
-            if (rawLine.StartsWith("@"))
+            // 1. 取出当前行（优先消费预读缓存）
+            if (!TryReadAndParseNextLine(out ParsedLineMeta meta, out string localizedText, out float effectiveTyping, isOverclock, out bool shouldSkip))
             {
-                _lastActiveChannel = rawLine.Substring(1).Trim();
-                _lastPrivateSpeaker = (_lastActiveChannel != "group_dh") ? _lastActiveChannel : "";
-                continue;
+                break;
             }
+            if (shouldSkip) continue;
 
-            if (!string.IsNullOrEmpty(meta.channel))
-            {
-                _lastActiveChannel = meta.channel;
-                _lastPrivateSpeaker = (_lastActiveChannel != "group_dh") ? _lastActiveChannel : "";
-            }
+            // 2. 启动当前行（统一用异步计数管理，不立刻阻塞，以便立刻检查后面有没有跟着 [async]）
+            StartCoroutine(DeliverSingleLineRoutine(
+                _lastActiveChannel, meta, localizedText, effectiveTyping, isOverclock, isAsyncMode: true));
 
-            if (!string.IsNullOrEmpty(meta.gate))
+            // 3. 向后预读：只要紧跟在后面的行带 [async] 或 [async=x]，就立刻并发启动！
+            while (!_hasPrefetchedLine && _story.canContinue && !_isWaitingForLuaTask)
             {
-                if (isOverclock)
+                string nextRaw = _story.Continue().Trim();
+                List<string> nextTags = _story.currentTags != null ? new List<string>(_story.currentTags) : null;
+
+                if (IsAsyncLine(nextRaw, nextTags))
                 {
-                    GameClock.AdvanceToSimulatedSlot(meta.gate);
-                }
-            }
-
-            if (!string.IsNullOrEmpty(meta.recallTargetId))
-            {
-                if (meta.delay > 0f)
-                    yield return new WaitForSeconds(GetAdjustedTime(meta.delay, meta.isAmbient, isOverclock));
-
-                chatFeed.RecallMessage(meta.recallTargetId);
-                SaveInkSnapshot();
-                continue;
-            }
-
-            if (string.IsNullOrEmpty(rawLine))
-            {
-                while (_pendingEventsAfterLine.Count > 0)
-                {
-                    OnGameEventTriggered?.Invoke(_pendingEventsAfterLine.Dequeue());
-                }
-                continue;
-            }
-
-            // --- 【新增 B】支持 "zephyr: 台词" 或 "t0ast[id=slip]: 台词" 简写前缀 ---
-            int colonIdx = rawLine.IndexOf(':');
-            if (colonIdx <= 0) colonIdx = rawLine.IndexOf('：'); // 兼容中文全角冒号
-
-            if (colonIdx > 0 && colonIdx < 32 && meta.speaker == "system")
-            {
-                string prefix = rawLine.Substring(0, colonIdx).Trim();
-                int bracketStart = prefix.IndexOf('[');
-                if (bracketStart > 0 && prefix.EndsWith("]"))
-                {
-                    meta.speaker = prefix.Substring(0, bracketStart).Trim();
-                    string attrStr = prefix.Substring(bracketStart + 1, prefix.Length - bracketStart - 2);
-                    string[] attrs = attrStr.Split(',');
-                    foreach (var rawAttr in attrs)
+                    if (ProcessParsedLine(nextRaw, nextTags, isOverclock, out ParsedLineMeta asyncMeta, out string asyncText, out float asyncTyping))
                     {
-                        string attr = rawAttr.Trim();
-                        if (attr.StartsWith("id="))
-                            meta.messageId = attr.Substring(3).Trim();
-                        else if (attr == "async")
-                            meta.isAsync = true;
-                        else if (attr.StartsWith("async="))
-                        {
-                            meta.isAsync = true;
-                            float.TryParse(attr.Substring(6).Trim(), out meta.asyncStartDelay);
-                        }
+                        StartCoroutine(DeliverSingleLineRoutine(
+                            _lastActiveChannel, asyncMeta, asyncText, asyncTyping, isOverclock, isAsyncMode: true));
                     }
-                    rawLine = rawLine.Substring(colonIdx + 1).Trim();
                 }
-                else if (!prefix.Contains(" "))
+                else
                 {
-                    meta.speaker = prefix;
-                    rawLine = rawLine.Substring(colonIdx + 1).Trim();
-                }
-            }
-            else if (meta.speaker == "system" && !string.IsNullOrEmpty(_lastPrivateSpeaker))
-            {
-                // 在私聊窗口中省略前缀时，默认由该私聊对象发言
-                meta.speaker = _lastPrivateSpeaker;
-            }
-
-            // --- 【新增】识别表情包语法 "[sticker:error_lol]" ---
-            if ((rawLine.StartsWith("[sticker:", StringComparison.OrdinalIgnoreCase) ||
-                 rawLine.StartsWith("[sticker：", StringComparison.OrdinalIgnoreCase)) &&
-                rawLine.EndsWith("]"))
-            {
-                meta.msgType = "sticker";
-                // 提取冒号后的 stickerId 作为 contentKeyOrText 存入存档与消息记录
-                rawLine = rawLine.Substring(9, rawLine.Length - 10).Trim();
-
-                // 表情包不需要按字数慢慢打字，只需一个挑表情的短反应时间（例如 0.6s）
-                if (meta.typingDuration < 0f)
-                {
-                    meta.typingDuration = 0.6f;
+                    // 不是 async 行，存进缓存留给下一轮循环
+                    _hasPrefetchedLine = true;
+                    _prefetchedLine = nextRaw;
+                    _prefetchedTags = nextTags;
+                    break;
                 }
             }
 
-            // --- 【新增】识别代码消息语法 "[code]..." 或 "`...`" ---
-            if (rawLine.StartsWith("[code]", StringComparison.OrdinalIgnoreCase))
+            // 4. 等当前这一波（主消息 + 附带的 [async] 消息）全部发完
+            while (_activeAsyncDeliveries > 0)
             {
-                meta.msgType = "code";
-                rawLine = rawLine.Substring(6).Trim();
-                if (meta.typingDuration < 0f) meta.typingDuration = 0.8f;
-            }
-            else if (rawLine.Length >= 2 && rawLine.StartsWith("`") && rawLine.EndsWith("`"))
-            {
-                meta.msgType = "code";
-                rawLine = rawLine.Substring(1, rawLine.Length - 2).Trim();
-                if (meta.typingDuration < 0f) meta.typingDuration = 0.8f;
+                yield return null;
             }
 
-            // --- 【修改 C】支持自动哈希 Key 查本地化表（免去手写 # loc:） ---
-            string effectiveLocKey = !string.IsNullOrEmpty(meta.locKey)
-                ? meta.locKey
-                : $"{inkStoryFile.name}_{Animator.StringToHash(rawLine):X8}";
-
-            string localizedText = DialogueLocalizer.GetLine(effectiveLocKey, rawLine);
-
-            // 1. 计算打字时长：显式指定 # typing 则优先用指定值；否则按中/英文语速自动计算
-            float effectiveTyping = meta.typingDuration;
-            if (effectiveTyping < 0f && meta.speaker != "player" && meta.speaker != "system")
+            // 5. 补上主消息的后置阅读停顿
+            if (!meta.isAsync && meta.delay > 0f)
             {
-                effectiveTyping = CalculateAutoTypingDuration(localizedText);
+                yield return new WaitForSeconds(GetAdjustedTime(meta.delay, meta.isAmbient, isOverclock));
             }
 
-            GameClock.AdvanceSeconds(Mathf.Max(1, Mathf.RoundToInt(meta.delay)));
-
-            // 2. 统一通过 DeliverSingleLineRoutine 分流同步与异步并发发送（删掉原本重复的 PushMessage 代码块）
-            if (meta.isAsync)
-            {
-                StartCoroutine(DeliverSingleLineRoutine(
-                    _lastActiveChannel, meta, localizedText, effectiveTyping, isOverclock, isAsyncMode: true));
-
-                // 主循环仅微错开极短时间以便立刻启动下一条并发台词（错峰延迟交由子协程内部处理）
-                yield return new WaitForSeconds(0.05f);
-            }
-            else
-            {
-                // 【关键修复】同步行在自己开始打字前，先等前面所有并行（[async]）消息全部发完！
-                while (_activeAsyncDeliveries > 0)
-                {
-                    yield return null;
-                }
-
-                yield return StartCoroutine(DeliverSingleLineRoutine(
-                    _lastActiveChannel, meta, localizedText, effectiveTyping, isOverclock, isAsyncMode: false));
-            }
-            _flowCoroutine = null;
-
+            // 6. 触发本行结束后挂起的事件与 Lua 任务
             while (_pendingEventsAfterLine.Count > 0)
             {
                 OnGameEventTriggered?.Invoke(_pendingEventsAfterLine.Dequeue());
             }
 
+            if (!string.IsNullOrEmpty(_pendingLuaTaskAfterLine))
+            {
+                string taskId = _pendingLuaTaskAfterLine;
+                _pendingLuaTaskAfterLine = null;
+                SaveInkSnapshot();
+                OnLuaTaskRequested?.Invoke(taskId);
+            }
+
             SaveInkSnapshot();
         }
 
-        // _flowCoroutine = null;
+        _flowCoroutine = null;
         SaveInkSnapshot();
 
         if (!_isWaitingForLuaTask)
@@ -458,11 +381,220 @@ public class InkDialogueDriver : MonoBehaviour
             yield return null;
         }
 
-        // 既没有在等 Lua 任务，也没有弹出分支选项，且剧本已走到 -> END：通知调度器本段完结！
-        if (!_isWaitingForLuaTask && !_isWaitingForChoice && !_story.canContinue)
+        if (!_isWaitingForLuaTask && !_isWaitingForChoice && !_hasPrefetchedLine && !_story.canContinue)
         {
             OnKnotCompleted?.Invoke(_currentKnotName);
         }
+    }
+    private bool TryReadAndParseNextLine(
+        out ParsedLineMeta meta,
+        out string localizedText,
+        out float effectiveTyping,
+        bool isOverclock,
+        out bool shouldSkip)
+    {
+        meta = default;
+        localizedText = string.Empty;
+        effectiveTyping = 0f;
+        shouldSkip = false;
+
+        string rawLine;
+        List<string> tags;
+
+        if (_hasPrefetchedLine)
+        {
+            rawLine = _prefetchedLine;
+            tags = _prefetchedTags;
+            _hasPrefetchedLine = false;
+            _prefetchedLine = null;
+            _prefetchedTags = null;
+        }
+        else if (_story.canContinue)
+        {
+            rawLine = _story.Continue().Trim();
+            tags = _story.currentTags != null ? new List<string>(_story.currentTags) : null;
+        }
+        else
+        {
+            return false;
+        }
+
+        // --- 处理 @频道名 简写行 ---
+        if (rawLine.StartsWith("@"))
+        {
+            _lastActiveChannel = rawLine.Substring(1).Trim();
+            _lastPrivateSpeaker = (_lastActiveChannel != "group_dh") ? _lastActiveChannel : "";
+            shouldSkip = true;
+            return true;
+        }
+
+        ParsedLineMeta previewMeta = ParseTags(tags);
+
+        if (!string.IsNullOrEmpty(previewMeta.channel))
+        {
+            _lastActiveChannel = previewMeta.channel;
+            _lastPrivateSpeaker = (_lastActiveChannel != "group_dh") ? _lastActiveChannel : "";
+        }
+
+        if (!string.IsNullOrEmpty(previewMeta.gate) && isOverclock)
+        {
+            GameClock.AdvanceToSimulatedSlot(previewMeta.gate);
+        }
+
+        if (!string.IsNullOrEmpty(previewMeta.recallTargetId))
+        {
+            if (previewMeta.delay > 0f)
+                StartCoroutine(RecallAfterDelayRoutine(previewMeta.recallTargetId, GetAdjustedTime(previewMeta.delay, previewMeta.isAmbient, isOverclock)));
+            else
+            {
+                chatFeed.RecallMessage(previewMeta.recallTargetId);
+                SaveInkSnapshot();
+            }
+            shouldSkip = true;
+            return true;
+        }
+
+        if (string.IsNullOrEmpty(rawLine))
+        {
+            while (_pendingEventsAfterLine.Count > 0)
+            {
+                OnGameEventTriggered?.Invoke(_pendingEventsAfterLine.Dequeue());
+            }
+            shouldSkip = true;
+            return true;
+        }
+
+        if (!ProcessParsedLine(rawLine, tags, isOverclock, out meta, out localizedText, out effectiveTyping))
+        {
+            shouldSkip = true;
+        }
+        return true;
+    }
+
+    private IEnumerator RecallAfterDelayRoutine(string targetId, float waitSeconds)
+    {
+        yield return new WaitForSeconds(waitSeconds);
+        chatFeed.RecallMessage(targetId);
+        SaveInkSnapshot();
+    }
+
+    private bool ProcessParsedLine(
+        string rawLine,
+        List<string> tags,
+        bool isOverclock,
+        out ParsedLineMeta meta,
+        out string localizedText,
+        out float effectiveTyping)
+    {
+        meta = ParseTags(tags);
+        localizedText = string.Empty;
+        effectiveTyping = 0f;
+
+        if (string.IsNullOrEmpty(rawLine)) return false;
+
+        // --- 解析 "zephyr: 台词" 或 "xor[async=0.4]: 台词" 前缀 ---
+        int colonIdx = rawLine.IndexOf(':');
+        if (colonIdx <= 0) colonIdx = rawLine.IndexOf('：');
+
+        if (colonIdx > 0 && colonIdx < 32 && meta.speaker == "system")
+        {
+            string prefix = rawLine.Substring(0, colonIdx).Trim();
+            int bracketStart = prefix.IndexOf('[');
+            if (bracketStart > 0 && prefix.EndsWith("]"))
+            {
+                meta.speaker = prefix.Substring(0, bracketStart).Trim();
+                string attrStr = prefix.Substring(bracketStart + 1, prefix.Length - bracketStart - 2);
+                string[] attrs = attrStr.Split(',');
+                foreach (var rawAttr in attrs)
+                {
+                    string attr = rawAttr.Trim();
+                    if (attr.StartsWith("id="))
+                        meta.messageId = attr.Substring(3).Trim();
+                    else if (attr == "async")
+                        meta.isAsync = true;
+                    else if (attr.StartsWith("async="))
+                    {
+                        meta.isAsync = true;
+                        float.TryParse(attr.Substring(6).Trim(), out meta.asyncStartDelay);
+                    }
+                }
+                rawLine = rawLine.Substring(colonIdx + 1).Trim();
+            }
+            else if (!prefix.Contains(" "))
+            {
+                meta.speaker = prefix;
+                rawLine = rawLine.Substring(colonIdx + 1).Trim();
+            }
+        }
+        else if (meta.speaker == "system" && !string.IsNullOrEmpty(_lastPrivateSpeaker))
+        {
+            meta.speaker = _lastPrivateSpeaker;
+        }
+
+        // --- 识别表情包 "[sticker:xxx]" ---
+        if ((rawLine.StartsWith("[sticker:", StringComparison.OrdinalIgnoreCase) ||
+             rawLine.StartsWith("[sticker：", StringComparison.OrdinalIgnoreCase)) &&
+            rawLine.EndsWith("]"))
+        {
+            meta.msgType = "sticker";
+            rawLine = rawLine.Substring(9, rawLine.Length - 10).Trim();
+            if (meta.typingDuration < 0f) meta.typingDuration = 0.6f;
+        }
+
+        // --- 识别代码消息 "[code]..." 或 "`...`" ---
+        if (rawLine.StartsWith("[code]", StringComparison.OrdinalIgnoreCase))
+        {
+            meta.msgType = "code";
+            rawLine = rawLine.Substring(6).Trim();
+            if (meta.typingDuration < 0f) meta.typingDuration = 0.8f;
+        }
+        else if (rawLine.Length >= 2 && rawLine.StartsWith("`") && rawLine.EndsWith("`"))
+        {
+            meta.msgType = "code";
+            rawLine = rawLine.Substring(1, rawLine.Length - 2).Trim();
+            if (meta.typingDuration < 0f) meta.typingDuration = 0.8f;
+        }
+
+        // --- 本地化查表 ---
+        string effectiveLocKey = !string.IsNullOrEmpty(meta.locKey)
+            ? meta.locKey
+            : $"{inkStoryFile.name}_{Animator.StringToHash(rawLine):X8}";
+
+        localizedText = DialogueLocalizer.GetLine(effectiveLocKey, rawLine);
+
+        // --- 计算打字时长 ---
+        effectiveTyping = meta.typingDuration;
+        if (effectiveTyping < 0f && meta.speaker != "player" && meta.speaker != "system")
+        {
+            effectiveTyping = CalculateAutoTypingDuration(localizedText);
+        }
+
+        GameClock.AdvanceSeconds(Mathf.Max(1, Mathf.RoundToInt(meta.delay)));
+        return true;
+    }
+
+    private bool IsAsyncLine(string rawLine, List<string> tags)
+    {
+        if (string.IsNullOrEmpty(rawLine)) return false;
+
+        int colonIdx = rawLine.IndexOf(':');
+        if (colonIdx <= 0) colonIdx = rawLine.IndexOf('：');
+        if (colonIdx > 0 && colonIdx < 32)
+        {
+            string prefix = rawLine.Substring(0, colonIdx).Trim();
+            int bracketStart = prefix.IndexOf('[');
+            if (bracketStart > 0 && prefix.EndsWith("]"))
+            {
+                string attrStr = prefix.Substring(bracketStart + 1, prefix.Length - bracketStart - 2);
+                foreach (var rawAttr in attrStr.Split(','))
+                {
+                    string attr = rawAttr.Trim();
+                    if (attr == "async" || attr.StartsWith("async="))
+                        return true;
+                }
+            }
+        }
+        return false;
     }
 
     private IEnumerator DeliverSingleLineRoutine(
@@ -475,18 +607,50 @@ public class InkDialogueDriver : MonoBehaviour
     {
         if (isAsyncMode) _activeAsyncDeliveries++;
 
+        // --- 新增：同角色串行排队，防止同一人同时打两句把“正在输入中”顶掉 ---
+        string speakerKey = $"{targetChannel}_{meta.speaker}";
+        int myTicket = ++_deliveryTicketSeed;
+        if (!_speakerQueues.TryGetValue(speakerKey, out var queue))
+        {
+            queue = new Queue<int>();
+            _speakerQueues[speakerKey] = queue;
+        }
+        queue.Enqueue(myTicket);
+
+        // 如果前面还有自己的消息没发完，就乖乖等轮到自己
+        while (queue.Peek() != myTicket)
+        {
+            yield return null;
+        }
+
         // 1. 错峰启动延迟（例如 [async=0.8] 让 xor 晚 0.8 秒才亮起“正在输入...”并开始敲键盘）
         if (isAsyncMode && meta.asyncStartDelay > 0f)
         {
             yield return new WaitForSeconds(GetAdjustedTime(meta.asyncStartDelay, meta.isAmbient, isOverclock));
         }
 
-        // 2. 显示“正在输入...”并按字数/WPM等待
-        if (effectiveTyping > 0f && meta.speaker != "player" && meta.speaker != "system")
+        // 2. 显示“正在输入...”并按字数/WPM等待（或执行多次犹豫节奏）
+        if (meta.speaker != "player" && meta.speaker != "system")
         {
-            float waitTyping = GetAdjustedTime(effectiveTyping, meta.isAmbient, isOverclock);
-            chatFeed.SetTypingStatus(targetChannel, meta.speaker, true);
-            yield return new WaitForSeconds(waitTyping);
+            if (meta.hesitatePattern != null && meta.hesitatePattern.Length > 0)
+            {
+                for (int i = 0; i < meta.hesitatePattern.Length; i++)
+                {
+                    bool isTypingPhase = (i % 2 == 0); // 偶数下标(0,2,4...)=正在输入，奇数下标(1,3...)=消失停顿
+                    float waitSec = GetAdjustedTime(meta.hesitatePattern[i], meta.isAmbient, isOverclock);
+
+                    chatFeed.SetTypingStatus(targetChannel, meta.speaker, isTypingPhase);
+                    yield return new WaitForSeconds(waitSec);
+                }
+                // 循环结束后确保关闭 typing 状态，紧接着走第 3 步 PushMessage
+                chatFeed.SetTypingStatus(targetChannel, meta.speaker, false);
+            }
+            else if (effectiveTyping > 0f)
+            {
+                float waitTyping = GetAdjustedTime(effectiveTyping, meta.isAmbient, isOverclock);
+                chatFeed.SetTypingStatus(targetChannel, meta.speaker, true);
+                yield return new WaitForSeconds(waitTyping);
+            }
         }
 
         // 3. 发送消息气泡
@@ -504,6 +668,12 @@ public class InkDialogueDriver : MonoBehaviour
         if (!isAsyncMode && meta.delay > 0f)
         {
             yield return new WaitForSeconds(GetAdjustedTime(meta.delay, meta.isAmbient, isOverclock));
+        }
+
+        // --- 新增：发完后出队，放行自己的下一条连发消息 ---
+        if (queue.Count > 0 && queue.Peek() == myTicket)
+        {
+            queue.Dequeue();
         }
 
         if (isAsyncMode) _activeAsyncDeliveries--;
@@ -697,6 +867,7 @@ public class InkDialogueDriver : MonoBehaviour
         public bool isAmbient;
         public bool isAsync;          // 是否异步并发发送（不阻塞后续行）
         public float asyncStartDelay; // 错峰启动打字的延迟秒数（如 [async=0.4]）
+        public float[] hesitatePattern; // 例如 [3.0f, 1.5f, 2.0f]：奇数位为打字时长，偶数位为停顿(删字/发呆)时长
     }
 
     private ParsedLineMeta ParseTags(List<string> tags)
@@ -731,6 +902,17 @@ public class InkDialogueDriver : MonoBehaviour
                 case "typing": float.TryParse(val, out meta.typingDuration); break;
                 case "delay": float.TryParse(val, out meta.delay); break;
                 case "ambient": meta.isAmbient = (val == "true" || val == "1"); break;
+                case "hesitate":
+                    // 格式如 # hesitate:3.0,1.2,2.5（打字3秒 -> 消失1.2秒 -> 再打2.5秒 -> 发出）
+                    string[] parts = val.Split(',');
+                    var list = new List<float>();
+                    foreach (var p in parts)
+                    {
+                        if (float.TryParse(p.Trim(), out float sec) && sec > 0f)
+                            list.Add(sec);
+                    }
+                    if (list.Count > 0) meta.hesitatePattern = list.ToArray();
+                    break;
             }
         }
         return meta;

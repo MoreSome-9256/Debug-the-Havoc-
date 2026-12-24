@@ -405,7 +405,7 @@ l6: [code]dh.write_banner("Hello from DH!")
 xor: 对了！如果你想把刚才测出来的delay也一块儿写上去装个酷的话，Lua里可以用两个点..把文字和变量拼起来哦！( •̀ ω •́ )✧
 zephyr: 对对对，比如这样：
 zephyr: [code]dh.write_banner("Ping: " .. delay .. "ms")
-l6: 这里的delay可不能加引号哈
+l6: 这里的delay不能加引号哈
 l6: 不然显示出来的就是“delay”这个词，而不是得到的测试数据了
 t0ast: 嘛，规则就是这样。随便写句什么测试一下吧
 ~ start_lua_task("task_02_banner")
@@ -433,7 +433,7 @@ zephyr: [sticker:error_yes]
     -> mission_aethercorp_intro
 
 = mission_aethercorp_intro
-zephyr: 我们的目标，是AetherCorp旗下刚收购的那个智慧校园子公司AetherEdu的公开边缘节点
+zephyr: 我们的目标，是AetherCorp旗下刚收购的那个智慧校园子公司AetherEdu的公开网络资产
 
 * [AetherCorp？]
     -> mission_aethercorp_detail
@@ -445,16 +445,22 @@ t0ast[async]: 我们怀疑他们最近的公开接口有鬼
 t0ast: 打算看看他们的公开存储桶和目录索引里到底暴露了什么配置
 l6: 准确来说，今晚只是第一阶段：外围侦察与数据筛选
 l6: 不尝试绕过访问控制，不修改任何配置，也不触碰核心数据库
-l6: 今晚只检查公开暴露的资产和允许访问的资源
+l6: 今晚只检查无需绕过访问控制就能访问的公开资源
 l6: 把里面的元数据、配置文件和哈希值筛一遍
 xor[async=0.4]: 听起来是不是超温和的说？就像去人家院子门口翻翻垃圾桶一样~(≧∇≦)ﾉ
 t0ast: ……你这比喻真让人下头
+-> mission_qna_hub
 
+=== mission_qna_hub ===
 * [你们为什么要这样做？]
     -> mission_reason_why
 
 * [选出来的文件会有什么用处？]
     -> mission_reason_files
+
+// 只有当玩家至少问过其中一个之后，才显示“没有别的问题了”的推进选项（防一上来直接跳过）
+* {mission_reason_why || mission_reason_files} [大概明白了，接下来要做什么？]
+    -> start_task_03_intro
 
 = mission_reason_why
 l6: 什么为什么，为什么盯上AetherCorp还是为什么当黑客？
@@ -471,11 +477,17 @@ xor: 因为我们是为了爱与和平战斗的光之美少女！
 l6: 你也不简单
 l6: 我没说过我是黑客啊，我只是个平平无奇的游戏开发者然后被他们拉进来了
 zephyr: 因为害怕对方是网警卫而光速切割的L6 belike
-l6: 哎我草我不是这个意思
+l6: 哎我草我不是这个意思 # typing:1.5
 xor[async]: [sticker:error_lol]
-zephyr: 因为当黑客很酷，就这么简单
+zephyr: 因为当黑客很酷，就这么简单 # hesitate:3.2,1.5,2.4
 zephyr: [sticker:error_explode]
--> END
+// 如果另一个问题还没问过，就顺口留个话口跳回选项；如果两个都问完了就直接结束
+{ not mission_reason_files:
+    t0ast: 还有别的问题吗？
+    -> mission_qna_hub
+- else:
+    -> start_task_03_intro
+}
 
 = mission_reason_files
 t0ast: 我们会用这些文件分析这家公司到底干了什么
@@ -491,10 +503,88 @@ zephyr: 勒索太low了好吧？给人一种“就是冲着钱来的”的感觉
 zephyr: 我们可是要成为superhero的人
 zephyr: 而且哥不缺钱
 xor: 偷偷说一声，Z君你加杠杆买的那个币，好像刚刚跌了(´･ω･`)
-zephyr: 卧槽？？！
-zephyr: 我得去看一眼，告辞！
+zephyr: 卧槽？？！ # typing:0.5
+zephyr: 我得去看一眼，告辞！ # typing:1.5
 l6: [sticker:error_speechless]
 t0ast[async]: [sticker:error_speechless]
 l6: 说实话就是，勒索搞不好恐怕真的会进去
 l6: DH只是大家为了好玩建立的组织，搞敲诈勒索翻车了就太得不偿失了
+zephyr: 呜呜呜还好只是插针，差点给我干爆仓了……
+zephyr: [sticker:error_cry]
+t0ast: 活该，让你手贱开杠杆
+xor: [sticker:error_lol]
+{ not mission_reason_why:
+    t0ast: 还有别的想问的没？
+    -> mission_qna_hub
+- else:
+    -> start_task_03_intro
+}
+
+=== start_task_03_intro ===
+// 两个问题都问完（或玩家主动点“大概明白了”）后统一汇合到这里
+zephyr: 咳咳，那么回归正题——
+zephyr: 刚才那两步只是在自家沙盒里热身，接下来，才是{player_name}在DH的第一场实战！
+xor[async=0.4]: 哦哦哦！
+xor[async=0.3]: 来了来了！行动模式启动！( •̀ ω •́ )✧
+t0ast: 啧，终于要干正事了？
+xor[async]: 让我再开一瓶魔爪www
+t0ast: 小心再把饮料洒到键盘上
+xor: t0ast酱在说什么呀？根本就没有那种事情（目移
+l6[async=0.3]: 沙盒的只读限制和接口转发脚本我都接好了，随时能跑
+t0ast: 对面那层的接口特征我已经摸透了，要是待会儿撞上什么破验证逻辑，我顺手给它扒开
+xor[async=0.4]: 流量加密隧道和校验签名就交给本小姐吧！随时准备破译~( •̀ ω •́ )✧
+zephyr[async=0.6]: 基地这边的中转机和硬件跳板已经全功率待命——
+zephyr: {player_name}，准备好把你的遥控器……对准真正的目标了吗？
+
+* [来吧！！]
+
+* [诶，燃起来了]
+
+* [好中二（）]
+
+zephyr: 看一眼代码窗口左侧的INFO任务栏
+zephyr: 我已经把目标地址贴进去了
+
+* [是这个“aetheredu-cloud.net”？]
+    -> see_target_info
+
+= see_target_info
+zephyr: 对头
+# unlock_tool: fetch_index
+# unlock_tool: download
+l6: 提醒一句，TOOLS手册也刚刚更新了
+l6: 给你解锁了三个新函数：dh.fetch_index()、dh.download()和 dh.upload_loot()
+
+* [才第二关就这么刺激吗？]
+    -> explain_level2_in_detail
+
+* [直接来吧！]
+    -> level2_quick_start
+
+= explain_level2_in_detail
+xor: 没关系，我们一个个来(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧
+l6: 那就先说dh.fetch_index()，调用它会把那边的公开文件列表打包返回回来
+zephyr: [code]local list = dh.fetch_index()
+zephyr: 像刚才的delay一样，先用一个变量把它接住！
+xor[async=0.4]: 不过呢~ 这次返回的可不是单个数字，而是一整排文件名哦(๑•̀ㅂ•́)و✧
+xor: 如果想把它们一个一个拿出来看，就要用到 Lua 里的循环啦！
+l6: 模板我直接写给你了，照着抄或者改改都行：
+l6: [code]local list = dh.fetch_index()\nfor _, item in ipairs(list) do\n    print(item)\nend
+
+* [这行 for _, item in ipairs(list) do 是什么意思？]
+    -> explain_for
+
+* [明白了，就是把 list 里的每个文件都打印出来看一眼！]
+    -> understand_for
+
+= explain_for
+t0ast: 翻译成人话就是:
+t0ast: 从"list"里把东西一个一个拿出来，临时叫它"item"，然后执行"do"和"end"中间的代码
+t0ast: 每拿出一个就执行一次中间代码段
+xor: 至于前面那个下划线 `_` 嘛，其实是用来占位置的，咱们现在用不到序号就先不管它啦(´･ω･`)
+
+= understand_for
+t0ast: 没错，理解得挺快。先跑一遍，看看那个边缘存储桶里到底塞了些什么垃圾
+
+= level2_quick_start
 -> END

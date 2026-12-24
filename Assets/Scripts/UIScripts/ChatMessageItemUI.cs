@@ -293,19 +293,20 @@ public class ChatMessageItemUI : MonoBehaviour
     /// </summary>
     public void SetupAsCode(CharacterProfileSO profile, string timeText, string codeContent, bool isGrouped)
     {
-        // 先复用 Setup 初始化头像、名字、时间戳和顶部间距
         Setup(profile, timeText, string.Empty, isGrouped);
 
         if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(false);
         if (imgSticker != null) imgSticker.gameObject.SetActive(false);
-
         if (codeBlockRoot != null) codeBlockRoot.SetActive(true);
 
-        _rawCodeContent = codeContent;
+        // 把 Ink 里写的字面量 "\n" 还原成真正的换行符
+        string formattedCode = codeContent.Replace("\\n", "\n");
+
+        _rawCodeContent = formattedCode;
         if (txtCode != null)
         {
             txtCode.richText = false;
-            txtCode.text = codeContent;
+            txtCode.text = formattedCode;
         }
 
         if (_copyFeedbackRoutine != null)
