@@ -18,6 +18,9 @@ public class ChatMessageItemUI : MonoBehaviour
     [SerializeField] private LayoutElement stickerLayoutElement;
     [SerializeField] private float defaultStickerSize = 140f;
 
+    [Header("文本高亮配置")]
+    [SerializeField] private Color highlightTextColor = new Color(1f, 0.72f, 0.3f, 1f); // 默认琥珀橙
+
     [Header("排版间距配置")]
     [SerializeField] private float fullAvatarMinHeight = 115f;
     [SerializeField] private float newSpeakerTopPadding = 18f;
@@ -97,7 +100,11 @@ public class ChatMessageItemUI : MonoBehaviour
 
         if (avatarGroup != null) avatarGroup.SetActive(showHeader);
         if (headerRow != null) headerRow.SetActive(showHeader);
-        if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(true);
+        if (txtMessageBody != null)
+        {
+            string formatted = FormatMentions(content, characterDatabase);
+            txtMessageBody.text = FormatHighlights(formatted);
+        }
         if (imgSticker != null) imgSticker.gameObject.SetActive(false);
         if (codeBlockRoot != null) codeBlockRoot.SetActive(false);
 
@@ -134,6 +141,38 @@ public class ChatMessageItemUI : MonoBehaviour
             pad.top = Mathf.RoundToInt(showHeader ? newSpeakerTopPadding : compactTopPadding);
             _rootLayout.padding = pad;
         }
+    }
+
+    /// <summary>
+    /// 将文本中的 "==重点内容==" 或 "[hl]重点内容[/hl]" 替换为统一的高亮色粗体
+    /// </summary>
+    private string FormatHighlights(string rawText)
+    {
+        if (string.IsNullOrEmpty(rawText)) return rawText;
+
+        string hex = ColorUtility.ToHtmlStringRGB(highlightTextColor);
+
+        // 支持 ==重点== 简写
+        if (rawText.Contains("=="))
+        {
+            rawText = System.Text.RegularExpressions.Regex.Replace(
+                rawText,
+                @"==(.+?)==",
+                $"<color=#{hex}><b>$1</b></color>"
+            );
+        }
+
+        // 同时支持 [hl]重点[/hl]（防止台词里真的要打两个等号 "==" 比较运算符时误伤）
+        if (rawText.Contains("[hl]"))
+        {
+            rawText = System.Text.RegularExpressions.Regex.Replace(
+                rawText,
+                @"\[hl\](.+?)\[/hl\]",
+                $"<color=#{hex}><b>$1</b></color>"
+            );
+        }
+
+        return rawText;
     }
 
     private void ApplySideAlignment(bool isPlayer)
@@ -300,7 +339,7 @@ public class ChatMessageItemUI : MonoBehaviour
         if (codeBlockRoot != null) codeBlockRoot.SetActive(true);
 
         // 把 Ink 里写的字面量 "\n" 还原成真正的换行符
-        string formattedCode = codeContent.Replace("\\n", "\n");
+        string formattedCode = codeContent.Replace("<br>", "\n").Replace("\\n", "\n");
 
         _rawCodeContent = formattedCode;
         if (txtCode != null)

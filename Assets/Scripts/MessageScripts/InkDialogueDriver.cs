@@ -22,6 +22,8 @@ public class InkDialogueDriver : MonoBehaviour
     [SerializeField] private ChatMessageFeedController chatFeed;
     [SerializeField] private CharacterDatabaseSO characterDatabase;
 
+    [SerializeField] private CodeWindowController codeWindowController;
+
     [Header("节奏参数")]
     [Tooltip("剧情超频模式下水群加速倍率")]
     [SerializeField] private float overclockAmbientMultiplier = 0.25f;
@@ -76,6 +78,9 @@ public class InkDialogueDriver : MonoBehaviour
     private string _lastActiveChannel = "group_dh";
 
     private int _activeAsyncDeliveries = 0;
+
+    public event Action<string> OnKnotEntered;
+    private string _lastKnotName = "";
 
     /// <summary>
     /// 当前是否处于编辑器强制重开测试模式（此模式下所有存档与自定义头像仅留存在内存中，不写入磁盘）
@@ -194,6 +199,14 @@ public class InkDialogueDriver : MonoBehaviour
                     DHToolsManualUI.Instance.UnlockTool(toolId);
                 }
             }
+            else if (eventId.StartsWith("update_info:"))
+            {
+                string infoId = eventId.Substring("update_info:".Length).Trim();
+                if (codeWindowController != null)
+                {
+                    codeWindowController.ApplyInfoPreset(infoId);
+                }
+            }
             else
             {
                 OnGameEventTriggered?.Invoke(eventId);
@@ -272,6 +285,24 @@ public class InkDialogueDriver : MonoBehaviour
         ResumeFlow(isSilent ? 0f : postPlayerChoiceReactionDelay);
     }
 
+    private string _lastPathString = "";
+    private void CheckCurrentKnot()
+    {
+        string path = _story.state.currentPathString; // 例如 "start_task_03_intro.level2_start.0"
+        if (string.IsNullOrEmpty(path) || path == _lastPathString) return;
+        _lastPathString = path;
+
+        // 把 knot 和 stitch 名都抛出去，避免 stitch 被截断
+        string[] parts = path.Split('.');
+        foreach (string part in parts)
+        {
+            if (string.IsNullOrEmpty(part) || int.TryParse(part, out _)) continue;
+            if (part.StartsWith("g-")) continue;
+
+            OnKnotEntered?.Invoke(part);
+        }
+    }
+
     public void CompleteLuaTask(string nextKnot = null)
     {
         ClearPrefetch();
@@ -319,6 +350,7 @@ public class InkDialogueDriver : MonoBehaviour
             while (!_hasPrefetchedLine && _story.canContinue && !_isWaitingForLuaTask)
             {
                 string nextRaw = _story.Continue().Trim();
+                CheckCurrentKnot();
                 List<string> nextTags = _story.currentTags != null ? new List<string>(_story.currentTags) : null;
 
                 if (IsAsyncLine(nextRaw, nextTags))
@@ -412,6 +444,7 @@ public class InkDialogueDriver : MonoBehaviour
         else if (_story.canContinue)
         {
             rawLine = _story.Continue().Trim();
+            CheckCurrentKnot();
             tags = _story.currentTags != null ? new List<string>(_story.currentTags) : null;
         }
         else

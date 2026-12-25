@@ -1448,6 +1448,7 @@ MonoBehaviour:
   imgSticker: {fileID: 5861883273168714979}
   stickerLayoutElement: {fileID: 1443222907517293710}
   defaultStickerSize: 240
+  highlightTextColor: {r: 0.9803922, g: 0.57254905, b: 0.23529413, a: 1}
   fullAvatarMinHeight: 115
   newSpeakerTopPadding: 18
   compactTopPadding: 0

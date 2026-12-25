@@ -224,8 +224,8 @@ l6: 五星级快捷酒店这一块（
 zephyr: 问题不大！你Z哥的文化造纸不会输
 l6: [sticker:error_no]
 xor: 先来熟悉一下咱们的工具环境吧~
-zephyr: 对对对，你看到聊天窗口右下的Start了吗？绿色的那个
-zephyr: 点那个就打开代码编辑窗口了
+zephyr: 对对对，你看到[hl]聊天窗口右下的Start[/hl]了吗？绿色的那个
+zephyr: 点那个就打开[hl]代码编辑窗口[/hl]了
 zephyr: 炫酷吧？
 xor: [sticker:error_happy]
 
@@ -328,16 +328,16 @@ t0ast: 闭嘴吧你
 === lua_lesson_01_ping ===
 zephyr: ok！铺垫结束进入正题！
 zephyr: 别紧张，我们从最基础的检测网络连通和发消息开始
-l6: 我把相关函数放在侧边栏的工具手册里了，点那个“TOOLS”应该就能看到
+l6: 我把相关函数放在[hl]侧边栏的工具手册[/hl]里了，点那个[hl]“TOOLS”[/hl]应该就能看到
 ~ trigger_event("unlock_tool:dh.ping")
 ~ trigger_event("unlock_tool:dh.write_banner")
-l6: 用的时候记得加dh.的前缀
+l6: 用的时候记得[hl]加dh.的前缀[/hl]
 
 * [kk]
     -> lua_lesson_01_intro_ping
 
 = lua_lesson_01_intro_ping
-xor: 好哦！首先是ping()方法，这个是用来测试节点连接延迟的(*´∀`*)
+xor: 好哦！首先是[hl]ping()[/hl]方法，这个是用来[hl]测试节点连接延迟[/hl]的(*´∀`*)
 l6: 打过在线游戏就会知道，延迟肯定是越低越好
 l6: 过高的延迟会极大影响体验，甚至让连接直接断开
 l6: 不过这里测的是RTT，不是你电脑自带的ICMP ping
@@ -358,21 +358,21 @@ t0ast: 这个方法会返回当前延迟的数值，让你判断连接质量
 
 = lua_lesson_01_var
 xor: 不过呢，返回的当前延迟数值就像我的心意一样，必须被好好接收到才能生效哦( ु´•͈ᴗ•͈)◞♡
-zephyr: 所以我们需要一个容器去接收数值！
+zephyr: 所以我们需要一个容器去[hl]接收数值[/hl]！
 zephyr: 容器的名字可以随便取
-t0ast: 实际上只能包含字母数字下划线，并且数字不能打头哈
+t0ast: 实际上[hl]只能包含字母数字下划线，并且数字不能打头[/hl]哈
 l6: 我建议你起一个能让人一眼看懂的变量名啊
 l6: 不要像某些人一样用“z_is_handsome”或者“qwq”@Zephyrus @^v^
 zephyr: 你懂什么
 xor[async]: 这是艺术~
 l6: 。。。
-zephyr: 那就管这个用来接收延迟的容器叫“delay”吧
+zephyr: 那就管这个用来接收延迟的容器叫[hl]“delay”[/hl]吧
 zephyr: [sticker:error_yes]
 zephyr: 所以想接收ping()的返回值的话，用
 zephyr: [code]local delay = dh.ping()
 zephyr: 就可以了
 zephyr: 简单吧？
-xor: 对了，最前面的local是防撞车用的哦！加了它，这个变量就只在这个代码块里生效~
+xor: 对了，最前面的local是防撞车用的哦！加了它，这个变量就[hl]只在这个代码块里生效[/hl]~
 t0ast：新手养成加local的习惯，不然代码写得更复杂后会出问题
 xor: [sticker:error_bug]
 l6：行了，第一次写先照猫画虎，敲完点RUN试试
@@ -384,7 +384,7 @@ Z：gogogo试一下！
 zephyr: 漂亮！延迟正常，节点通畅！
 xor: 耶！恭喜 {player_name} 酱正式拿到第一个返回值~ (ﾉ>ω<)ﾉ
 t0ast: 行了，别光顾着在自己终端里自嗨。既然能读到数据，顺手再测一下“写入”权限
-t0ast: 下一个函数叫dh.write_banner()，就在工具手册dh.ping()下面
+t0ast: 下一个函数叫[hl]dh.write_banner()[/hl]，就在工具手册dh.ping()下面
 
 * [这个功能的意思是往测试面板上留字吗？]
     -> lua_lesson_02_banner_explain
@@ -396,16 +396,16 @@ zephyr: 等以后真有已授权或者已经拿到写权限的测试页，也是
 zephyr: 帅不帅
 zephyr: [sticker:error_explode]
 l6: [sticker:error_speechless]
-t0ast: 跟刚才空着括号的dh.ping()不一样，这次你得在括号里也加内容
+t0ast: 跟刚才空着括号的dh.ping()不一样，这次你得[hl]在括号里也加内容[/hl]
 t0ast: 括号里放的就是你要写在面板上的东西
-l6: 这叫“传参数”
-l6: 注意啊，想让电脑把一句话当成纯文字而不是变量名，必须用英文半角的双引号把它包起来
+l6: 这叫[hl]“传参数”[/hl]
+l6: 注意啊，想让电脑把一句话当成纯文字而不是变量名，必须[hl]用英文半角的双引号把它包起来[/hl]
 l6: 像这样：
 l6: [code]dh.write_banner("Hello from DH!")
-xor: 对了！如果你想把刚才测出来的delay也一块儿写上去装个酷的话，Lua里可以用两个点..把文字和变量拼起来哦！( •̀ ω •́ )✧
+xor: 对了！如果你想把刚才测出来的delay也一块儿写上去装个酷的话，[hl]Lua里可以用两个点..把文字和变量拼起来[/hl]哦！( •̀ ω •́ )✧
 zephyr: 对对对，比如这样：
 zephyr: [code]dh.write_banner("Ping: " .. delay .. "ms")
-l6: 这里的delay不能加引号哈
+l6: 这里的[hl]delay不能加引号[/hl]哈
 l6: 不然显示出来的就是“delay”这个词，而不是得到的测试数据了
 t0ast: 嘛，规则就是这样。随便写句什么测试一下吧
 ~ start_lua_task("task_02_banner")
@@ -413,7 +413,7 @@ t0ast: 嘛，规则就是这样。随便写句什么测试一下吧
 
 === lua_lesson_02_done ===
 xor: 好哦(*´∀`*)又完成了一项
-xor: {player_name} 酱很有天分嘛www
+xor: {player_name}酱很有天分嘛www
 l6: [sticker:error_yes]
 zephyr: [sticker:error_yes]
 
@@ -529,20 +529,38 @@ xor[async=0.3]: 来了来了！行动模式启动！( •̀ ω •́ )✧
 t0ast: 啧，终于要干正事了？
 xor[async]: 让我再开一瓶魔爪www
 t0ast: 小心再把饮料洒到键盘上
-xor: t0ast酱在说什么呀？根本就没有那种事情（目移
+xor: t0ast酱在说什么呀？根本就没有那种事情（目移 # typing:2.0
 l6[async=0.3]: 沙盒的只读限制和接口转发脚本我都接好了，随时能跑
 t0ast: 对面那层的接口特征我已经摸透了，要是待会儿撞上什么破验证逻辑，我顺手给它扒开
-xor[async=0.4]: 流量加密隧道和校验签名就交给本小姐吧！随时准备破译~( •̀ ω •́ )✧
+xor[async=1.0]: 流量加密隧道和校验签名就交给本小姐吧！随时准备破译~( •̀ ω •́ )✧
 zephyr[async=0.6]: 基地这边的中转机和硬件跳板已经全功率待命——
 zephyr: {player_name}，准备好把你的遥控器……对准真正的目标了吗？
 
 * [来吧！！]
+    -> start_task_03_intro_1
 
-* [诶，燃起来了]
+* [诶，燃起来了？！]
+    -> start_task_03_intro_2
 
 * [好中二（）]
+    -> start_task_03_intro_3
 
-zephyr: 看一眼代码窗口左侧的INFO任务栏
+= start_task_03_intro_1
+zephyr: 冲刺！冲！冲！
+xor: 塔塔开(=｀ω´=)
+-> level2_start
+
+= start_task_03_intro_2
+xor: 喊着友情啊羁绊啊就上了什么的（笑
+-> level2_start
+
+= start_task_03_intro_3
+l6: 这是企业文化（大嘘
+-> level2_start
+
+= level2_start
+zephyr: ok那么先看一眼[hl]代码窗口左侧的INFO任务栏[/hl]
+~ trigger_event("update_info:level2_target")
 zephyr: 我已经把目标地址贴进去了
 
 * [是这个“aetheredu-cloud.net”？]
@@ -550,10 +568,11 @@ zephyr: 我已经把目标地址贴进去了
 
 = see_target_info
 zephyr: 对头
-# unlock_tool: fetch_index
-# unlock_tool: download
-l6: 提醒一句，TOOLS手册也刚刚更新了
-l6: 给你解锁了三个新函数：dh.fetch_index()、dh.download()和 dh.upload_loot()
+~ trigger_event("unlock_tool:dh.fetch_index")
+~ trigger_event("unlock_tool:dh.download")
+~ trigger_event("unlock_tool:dh.upload_loot")
+l6: 提醒一句，TOOLS手册也更新了
+l6: 给你解锁了三个新函数：[hl]dh.fetch_index()、dh.download()和 dh.upload_loot()[/hl]
 
 * [才第二关就这么刺激吗？]
     -> explain_level2_in_detail
@@ -563,13 +582,15 @@ l6: 给你解锁了三个新函数：dh.fetch_index()、dh.download()和 dh.uplo
 
 = explain_level2_in_detail
 xor: 没关系，我们一个个来(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧
-l6: 那就先说dh.fetch_index()，调用它会把那边的公开文件列表打包返回回来
+l6: 先说 [hl]dh.fetch_index()[/hl]
+l6: 调用它，就能获取[hl]目标公开的文件目录[/hl]
+l6: 它会[hl]把里面的文件名和路径整理成一份清单[/hl]，再交给你
 zephyr: [code]local list = dh.fetch_index()
 zephyr: 像刚才的delay一样，先用一个变量把它接住！
-xor[async=0.4]: 不过呢~ 这次返回的可不是单个数字，而是一整排文件名哦(๑•̀ㅂ•́)و✧
-xor: 如果想把它们一个一个拿出来看，就要用到 Lua 里的循环啦！
+xor[async=0.4]: 不过呢~ 这次返回的可不是单个数字，而是一整份清单哦(๑•̀ㅂ•́)و✧
+xor: 所以这次就要请出 Lua 的[hl]for 循环[/hl]啦！
 l6: 模板我直接写给你了，照着抄或者改改都行：
-l6: [code]local list = dh.fetch_index()\nfor _, item in ipairs(list) do\n    print(item)\nend
+l6: [code]local list = dh.fetch_index()<br>for _, item in ipairs(list) do<br>    print(item)<br>end
 
 * [这行 for _, item in ipairs(list) do 是什么意思？]
     -> explain_for
@@ -579,12 +600,29 @@ l6: [code]local list = dh.fetch_index()\nfor _, item in ipairs(list) do\n    pri
 
 = explain_for
 t0ast: 翻译成人话就是:
-t0ast: 从"list"里把东西一个一个拿出来，临时叫它"item"，然后执行"do"和"end"中间的代码
-t0ast: 每拿出一个就执行一次中间代码段
-xor: 至于前面那个下划线 `_` 嘛，其实是用来占位置的，咱们现在用不到序号就先不管它啦(´･ω･`)
+t0ast: 从"list"里把东西一个一个拿出来，每次拿到一个，就叫它 item
+xor: 这里的 [hl]ipairs(list)[/hl] 就是在告诉 Lua：按顺序把 list 里的项目过一遍！
+xor: 每拿出一个项目，它还会顺便告诉你这是第几个( •̀ ω •́ )✧
+l6: 所以 for 后面才有两个位置可以接住它们：[hl]_ 和 item[/hl]
+l6: 第一个位置接收序号，第二个位置接收当前项目的内容
+xor[async=0.4]: 不过我们现在只关心文件名，不关心它排第几个
+xor: 所以第一个位置就用下划线占着，表示这个值暂时不用啦(´･ω･`)
+zephyr: 简单来说，这段代码就是：
+zephyr: 挨个拿出 list 里的文件名，叫它 item，然后把它打印出来！
+-> after_explain_for
 
 = understand_for
-t0ast: 没错，理解得挺快。先跑一遍，看看那个边缘存储桶里到底塞了些什么垃圾
+zephyr: 就是这个意思！
+-> after_explain_for
+
+= after_explain_for
+xor: for循环就是这样啦~
+xor: 每拿到一个新项目，就会把 do 和 end 之间的代码执行一遍！
+t0ast: 等 list 里的项目全部处理完，它就会自己停下来
+xor: 所以列表有多少项，这里的 print(item) 就会执行多少次！
+xor: 其实不难，多写一些就明白啦(*°▽°*)
+~ start_lua_task("task_03_fetch_index")
+-> END
 
 = level2_quick_start
 -> END

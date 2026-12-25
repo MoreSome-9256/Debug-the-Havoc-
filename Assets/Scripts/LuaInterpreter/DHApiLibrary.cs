@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
-using static UnityEditor.Timeline.TimelinePlaybackControls;
 
 /// <summary>
 /// 每次运行 Lua 脚本时新建一份上下文，用于记录调用轨迹与副作用
@@ -42,15 +41,34 @@ public class LuaRunContext
 /// </summary>
 public static class DHApiLibrary
 {
-    // 模拟当前目标节点上的文件目录与内容
+    // 模拟当前目标节点上的文件目录与内容（表面伪装成 AetherEdu 边缘存储桶）
     private static readonly Dictionary<string, string> MockFiles = new Dictionary<string, string>
-{
-    { "sys_boot.log", "[INFO] Kernel initialized at 04:12:08\n[INFO] Mounting /var/www..." },
-    { "cache_tmp_01.dat", "0x4F 0x91 0x00 0x1A ... (garbage bytes)" },
-    { "readme_old.txt", "TODO: migrate legacy portal before Friday." },
-    { "student_roster_final.csv", "ID,NAME,CLASS\n202601,Lin,3-2\n202602,Zhou,3-2\n[SECRET_FLAG: DH_LOOT_ROSTER_OK]" },
-    { "nginx_access.log", "192.168.1.44 - GET /index.html 200" }
-};
+    {
+        { "edge_nginx_access_20261224.log", "198.51.100.14 - GET /api/v2/health 200 (12ms)\n198.51.100.88 - GET /static/bundle.js 304" },
+        { "cdn_cache_manifest_v4.json",     "{\"region\":\"ap-east-1\",\"ttl\":3600,\"nodes\":12,\"status\":\"synced\"}" },
+        { "metrics_collector_04.dat",       "0x7F 0x45 0x4C 0x46 ... (binary telemetry snapshot)" },
+        { "aether_sync_daemon.log",         "[INFO] 03:00:01 Sync job started.\n[INFO] Bucket policy: public-read." },
+        { "schema_migration_notes.txt",     "TODO: deprecate legacy /pub-index/ before Q1 rollout." },
+        { "asset_checksum_202612.sha256",   "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3  bundle_main.tar.gz\n5d41402abc4b2a76b9719d911017c592  favicon.ico" },
+        { "k8s_ingress_backup.yaml",        "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: edge-s3-04" },
+        { "ssl_cert_renew_job.log",         "[OK] Certificate valid until 2027-06-15. Auto-renew enabled." },
+        { "tmp_healthcheck_dump.json",      "{\"uptime\":\"48d 12h\",\"load\":0.14,\"mem_free\":\"6.2GB\"}" },
+        { "legacy_auth_proxy_cfg.ini",      "[proxy]\nmode=readonly\nrate_limit=60/min\npii_filter=strict" },
+        // ↓↓↓ 真正的目标文件：内容走 Localization.csv 动态取词
+        { "aetheredu_roster_sync_b04.csv", "TENANT_ID,ENTITY_NAME,NOTE,HASH\nEDU-019,St_Jude_High_Legacy,Cafeteria card & art homework review queue,DH_LOOT_ROSTER_OK\nEDU-019,Art_Dept,Final_Art_Project_v19_REAL.psd [Pending: sunglasses pixel cat doodle]" },
+        { "bucket_lifecycle_policy.json",   "{\"rules\":[{\"id\":\"expire-tmp\",\"days\":30}]}" },
+        { "robots_edge_override.txt",       "User-agent: *\nDisallow: /internal/\nAllow: /pub-index/" },
+        { "worker_node_07_heartbeat.log",   "[BEAT] 04:12:08 ok\n[BEAT] 04:12:18 ok\n[BEAT] 04:12:28 ok" }
+    };
+
+    public static IEnumerable<string> GetMockFileNames() => MockFiles.Keys;
+
+    private static string Loc(string key, params object[] args)
+    {
+        string raw = LocalizationManager.GetText(key);
+        return (args != null && args.Length > 0) ? string.Format(raw, args) : raw;
+    }
+
     /// <summary>
     /// 向 MoonSharp 的 Script 实例中注册 dh.* 全局表
     /// </summary>
@@ -59,7 +77,6 @@ public static class DHApiLibrary
         Table dhTable = new Table(script);
 
         // 1. dh.ping(target) -> int (延迟毫秒数)
-        // 支持不传参（默认 ping 组织网关），也支持传入自定义节点地址
         dhTable["ping"] = (Func<string, int>)(target =>
         {
             string dest = string.IsNullOrWhiteSpace(target) ? "dh-gateway.local" : target.Trim();
@@ -79,20 +96,19 @@ public static class DHApiLibrary
 
             if (string.IsNullOrWhiteSpace(msg))
             {
-                ctx.LogConsole("[DH-POST] 写入失败：内容不能为空");
+                ctx.LogConsole(Loc("api_post_err_empty"));
                 ctx.RecordCall("dh.write_banner", "(empty)", "false");
                 return false;
             }
 
-            // 防止玩家写死循环灌爆控制台
             if (ctx.WrittenBanners.Count >= 5)
             {
-                ctx.LogConsole("[DH-POST] 写入频率受限：单次最多写入 5 条");
+                ctx.LogConsole(Loc("api_post_err_rate_limit"));
                 return false;
             }
 
             ctx.WrittenBanners.Add(msg);
-            ctx.LogConsole($"[DH-POST] 已向测试节点状态板写入 -> \"{msg}\"");
+            ctx.LogConsole(Loc("api_post_ok", msg));
             ctx.RecordCall("dh.write_banner", msg, "true");
             return true;
         });
@@ -107,10 +123,9 @@ public static class DHApiLibrary
                 list[i++] = DynValue.NewString(key);
             }
 
-            // MoonSharp 里创建 Lua 数组（ipairs 可以直接遍历）
             var luaTable = DynValue.NewTable(script, list);
 
-            ctx.LogConsole($"[DH-FS] fetch_index() -> 返回了 {list.Length} 个文件条目");
+            ctx.LogConsole(Loc("api_fs_fetch_ok", list.Length));
             ctx.RecordCall("dh.fetch_index", "", $"table({list.Length})");
             return luaTable;
         });
@@ -120,7 +135,7 @@ public static class DHApiLibrary
         {
             if (arg == null || arg.Type != DataType.String || string.IsNullOrWhiteSpace(arg.String))
             {
-                ctx.LogConsole("[DH-FS] 下载失败：dh.download(file) 需要传入字符串文件名");
+                ctx.LogConsole(Loc("api_fs_dl_err_arg"));
                 ctx.RecordCall("dh.download", "", "nil");
                 return DynValue.Nil;
             }
@@ -128,13 +143,13 @@ public static class DHApiLibrary
             string fileName = arg.String.Trim();
             if (MockFiles.TryGetValue(fileName, out string content))
             {
-                ctx.LogConsole($"[DH-FS] 下载成功: \"{fileName}\" ({content.Length} bytes)");
+                ctx.LogConsole(Loc("api_fs_dl_ok", fileName, content.Length));
                 ctx.RecordCall("dh.download", fileName, "OK");
                 return DynValue.NewString(content);
             }
             else
             {
-                ctx.LogConsole($"[DH-FS] 目标不存在: \"{fileName}\"，检查文件名是否正确？");
+                ctx.LogConsole(Loc("api_fs_dl_not_found", fileName));
                 ctx.RecordCall("dh.download", fileName, "NOT_FOUND");
                 return DynValue.Nil;
             }
@@ -145,7 +160,7 @@ public static class DHApiLibrary
         {
             if (arg == null || arg.Type != DataType.String || string.IsNullOrWhiteSpace(arg.String))
             {
-                ctx.LogConsole("[DH-UP] 回传失败：传入的数据为空");
+                ctx.LogConsole(Loc("api_up_err_empty"));
                 ctx.RecordCall("dh.upload_loot", "", "false");
                 return DynValue.False;
             }
@@ -156,13 +171,13 @@ public static class DHApiLibrary
 
             if (isTargetLoot)
             {
-                ctx.LogConsole("[DH-UP] 战利品校验通过，已成功回传！");
+                ctx.LogConsole(Loc("api_up_ok"));
                 ctx.RecordCall("dh.upload_loot", shortArg, "true");
                 return DynValue.True;
             }
             else
             {
-                ctx.LogConsole("[DH-UP] 收到数据，但似乎不是我们需要的目标文件。");
+                ctx.LogConsole(Loc("api_up_wrong_file"));
                 ctx.RecordCall("dh.upload_loot", shortArg, "wrong_file");
                 return DynValue.False;
             }

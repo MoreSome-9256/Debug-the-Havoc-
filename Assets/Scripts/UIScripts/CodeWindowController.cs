@@ -19,6 +19,7 @@ public class CodeWindowController : DraggableWindow
     [SerializeField] private TextMeshProUGUI txtTabTools;
     [SerializeField] private GameObject panelInfo;
     [SerializeField] private GameObject panelTools;
+    [SerializeField] private TextMeshProUGUI txtInfoContent;
 
     [Header("ÉÏ·½ÂÌ¿òÓÒ²à Tabs (CONSOLE / HISTORY)")]
     [SerializeField] private Button tabConsole;
@@ -92,6 +93,36 @@ public class CodeWindowController : DraggableWindow
 
         if (tabConsole != null) tabConsole.onClick.AddListener(() => SwitchEditorTab(true, false));
         if (tabHistory != null) tabHistory.onClick.AddListener(() => SwitchEditorTab(false, false));
+    }
+
+    public void SetInfoText(string content, bool switchToInfoTab = false)
+    {
+        if (txtInfoContent != null)
+        {
+            txtInfoContent.text = content;
+        }
+
+        if (switchToInfoTab)
+        {
+            SwitchLeftTab(showInfo: true, immediate: false);
+        }
+    }
+
+    public void ApplyInfoPreset(string infoId)
+    {
+        if (infoId == "level2_target")
+        {
+            string text =
+    @"[TARGET INFO // DAY 1 - RECON]
+----------------------------
+ALIAS   : aether-edge-bucket-04
+ENDPOINT: https://edge-s3-04.aetheredu-cloud.net/pub-index/
+IP_ADDR : 198.51.100.42
+CIDR    : 198.51.100.0/24
+SCOPE   : Read-Only
+----------------------------";
+            SetInfoText(text, switchToInfoTab: true);
+        }
     }
 
     public void SwitchLeftTab(bool showInfo, bool immediate = false)

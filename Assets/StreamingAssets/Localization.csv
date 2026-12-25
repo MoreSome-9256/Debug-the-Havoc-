@@ -28,3 +28,43 @@ mode_overclock_desc,剧情模式，主线任务点不受时间控制，适合多
 overwrite_save_desc,"本地已存在未完结的潜入记录（模式：{0} | 上次同步：{1}）。\n开启新游戏将彻底覆写原有进度且无法恢复，是否确认继续？","An active dive record already exists (Mode: {0} | Last Sync: {1}).\nStarting a new game will permanently overwrite your progress. Continue?"
 overwrite_btn_confirm,[Y] 确认覆写,[Y] Confirm Overwrite
 overwrite_btn_cancel,[N] 取消并返回,[N] Cancel
+
+task_01_err_prefix,[TASK] 好像漏掉前缀啦！用工具函数时要加上 dh. ，试试写成 dh.ping(),[TASK] Looks like you missed the prefix! Add dh. before tool functions: try dh.ping()
+task_01_err_runtime,[TASK] 代码运行报错了，先检查一下红色提示吧。,[TASK] Runtime error. Check the red error message above first.
+task_01_err_not_called,[TASK] 还没检测到 dh.ping() 的调用哦，去代码里加上它再运行一次吧！,[TASK] No call to dh.ping() detected. Add it to your code and run again!
+task_01_err_no_assign,[TASK] dh.ping() 已经跑通了！不过别忘了用变量把它返回的延迟接住哦，比如：local delay = dh.ping(),[TASK] dh.ping() worked! Don't forget to store the returned latency in a variable: local delay = dh.ping()
+task_01_pass,[TASK PASS] 节点连通成功！当前延迟: {0}ms,[TASK PASS] Node connected! Latency: {0}ms
+
+task_02_err_cn_quote,"[TASK] 检测到中文引号啦！代码里的字符串必须用英文半角双引号 "" "" 包起来哦。","[TASK] Full-width quotes detected! Use standard ASCII double quotes "" "" for strings."
+task_02_err_prefix,"[TASK] 好像漏掉前缀啦！记得写成 dh.write_banner(""你的内容"")","[TASK] Missed the prefix! Write dh.write_banner(""your text"")"
+task_02_err_concat,[TASK] 用 .. 拼接时，记得确保被拼的变量已经有值了（比如先运行 local delay = dh.ping()）。,[TASK] When concatenating with .. make sure the variable has a value first (e.g. local delay = dh.ping()).
+task_02_err_runtime,[TASK] 代码运行报错了，先检查一下红色提示（常见原因：漏了英文双引号或右括号）吧。,[TASK] Runtime error. Check the red message (common causes: missing quotes or closing parenthesis).
+task_02_err_not_called,[TASK] 还没检测到 dh.write_banner() 的调用哦，去试试往测试面板上留句话吧！,[TASK] No call to dh.write_banner() detected. Try posting a message to the test panel!
+task_02_err_empty,[TASK] dh.write_banner() 括号里不能留空哦，至少写点什么再运行吧！,[TASK] dh.write_banner() can't be empty. Put some text inside the parentheses!
+task_02_pass_bonus,"[TASK PASS] 写入成功（还顺手带上了延迟数据，很酷哦！）-> ""{0}""","[TASK PASS] Banner written (with latency included—nice!) -> ""{0}"""
+task_02_pass,"[TASK PASS] 写入权限验证通过！面板已显示: ""{0}""","[TASK PASS] Write access verified! Panel now displays: ""{0}"""
+
+task_03_err_end,[TASK] 好像漏写了一个 end 哦！每个 for ... do 最后都需要一个 end 来闭合循环。,[TASK] Missing an 'end'! Every for ... do loop must be closed with end.
+task_03_err_do,[TASK] for _, item in ipairs(list) 后面记得加上 do 呀！,[TASK] Don't forget 'do' after for _, item in ipairs(list)!
+task_03_err_prefix,[TASK] 漏掉前缀啦！记得写成 local list = dh.fetch_index(),[TASK] Missed the prefix! Write local list = dh.fetch_index()
+task_03_err_ipairs,[TASK] 少了个字母 s 哦，是 ipairs(list) 不是 ipair(list)！,[TASK] Missing an 's'—it's ipairs(list), not ipair(list)!
+task_03_err_nil_call,[TASK] 有函数名拼错了（检查一下 dh.fetch_index、ipairs 和 print 的拼写吧）。,[TASK] Function name typo (check dh.fetch_index, ipairs, and print).
+task_03_err_runtime,[TASK] 代码运行报错了，先看一下红色提示，对照模板检查一下 for ... do ... end 的格式吧。,[TASK] Runtime error. Check the red message and compare your for ... do ... end structure with the template.
+task_03_err_not_called,[TASK] 还没检测到 dh.fetch_index() 的调用哦，先用 local list = dh.fetch_index() 拿到文件列表吧！,[TASK] No call to dh.fetch_index() detected. Fetch the file list with local list = dh.fetch_index() first!
+task_03_err_no_loop,[TASK] 文件列表拿到了！接下来用 for _, item in ipairs(list) do ... end 把它们逐个取出来看看吧。,[TASK] Got the file list! Now loop through it with for _, item in ipairs(list) do ... end.
+task_03_err_no_print,[TASK] 循环跑起来了，但控制台里没看到文件名哦！记得在 for 和 end 中间加上 print(item)。,[TASK] Your loop ran, but no filenames appeared in the console! Add print(item) between for and end.
+task_03_err_partial,[TASK] 只打印了一部分文件名，检查一下是不是不小心在循环里用了 break 或筛选条件？,[TASK] Only some filenames were printed. Did you accidentally use break or a filter inside the loop?
+task_03_pass,[TASK PASS] 成功遍历并打印了 {0} 个公开文件！目录结构已掌握。,[TASK PASS] Successfully listed {0} public files! Directory mapped.
+api_post_err_empty,[DH-POST] 写入失败：内容不能为空,[DH-POST] Write failed: content cannot be empty
+api_post_err_rate_limit,[DH-POST] 写入频率受限：单次最多写入 5 条,[DH-POST] Rate limited: max 5 banner writes per run
+api_post_ok,"[DH-POST] 已向测试节点状态板写入 -> ""{0}""","[DH-POST] Wrote to test node status board -> ""{0}"""
+
+api_fs_fetch_ok,[DH-FS] fetch_index() -> 返回了 {0} 个文件条目,[DH-FS] fetch_index() -> returned {0} file entries
+api_fs_dl_err_arg,[DH-FS] 下载失败：dh.download(file) 需要传入字符串文件名,[DH-FS] Download failed: dh.download(file) requires a string filename
+api_fs_dl_ok,"[DH-FS] 下载成功: ""{0}"" ({1} bytes)","[DH-FS] Downloaded: ""{0}"" ({1} bytes)"
+api_fs_dl_not_found,"[DH-FS] 目标不存在: ""{0}""，检查文件名是否正确？","[DH-FS] Target not found: ""{0}"". Check the filename?"
+
+api_up_err_empty,[DH-UP] 回传失败：传入的数据为空,[DH-UP] Upload failed: payload is empty
+api_up_ok,[DH-UP] 战利品校验通过，已成功回传！,[DH-UP] Loot verified and uploaded successfully!
+api_up_wrong_file,[DH-UP] 收到数据，但似乎不是我们需要的目标文件。,[DH-UP] Data received, but it doesn't look like the target file.
+
