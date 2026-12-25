@@ -577,9 +577,6 @@ l6: 给你解锁了三个新函数：[hl]dh.fetch_index()、dh.download()和 dh.
 * [才第二关就这么刺激吗？]
     -> explain_level2_in_detail
 
-* [直接来吧！]
-    -> level2_quick_start
-
 = explain_level2_in_detail
 xor: 没关系，我们一个个来(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧
 l6: 先说 [hl]dh.fetch_index()[/hl]
@@ -624,5 +621,93 @@ xor: 其实不难，多写一些就明白啦(*°▽°*)
 ~ start_lua_task("task_03_fetch_index")
 -> END
 
-= level2_quick_start
+=== start_task_04_intro ===
+zephyr: 如何，看到文件目录了吗？
+
+* [看到了，14个文件]
+    -> after_fetch_index
+
+= after_fetch_index
+zephyr: 漂亮，14条全找到了
+l6: 嗯……全是些 `cdn_cache`、`k8s_ingress`、`ssl_cert` 之类的边缘运维配置
+t0ast: 看着挺像那么回事。不过我们要的不是这些垃圾
+t0ast: 留意一下文件名里带 [hl]roster[/hl] 的条目，那里面才可能有我们想要的配置索引
+xor[async=0.4]: 14 个文件靠肉眼扫虽然也行，但用代码挑出来才帅嘛！( •̀ ω •́ )✧
+l6: 接下来要用到 [hl]if[/hl] 条件判断，再配一个 [hl]string.find()[/hl]
+l6: 在刚才的 for 循环里面，把 print(item) 改成这样：
+l6: if string.find(item, "roster") then<br>    print("找到了: " .. item)<br>end
+
+* [if string.find(item, "roster") ？]
+    -> explain_string_find
+
+* [用if来筛选出我们需要的roster文件，对吧]
+    -> understand_if
+
+= explain_string_find
+xor: 就是在当前这条 item 里，找找有没有出现 [hl]roster[/hl] 这串字符啦！(☆▽☆)
+l6: 不要求整个文件名和它一模一样，只要文件名里[hl]包含 roster[/hl] 就算命中
+t0ast: 找到的话，if 条件就成立，接着执行 then 和 end 中间的代码
+t0ast: 没找到就跳过，继续看下一个文件
+l6: 还有，别忘了我们是在 for 循环里面加 if
+l6: 所以 [hl]if 和 for 各自都要有一个 end[/hl]，里面的 if 先结束，外面的 for 最后结束
+-> after_explain_task_04
+
+= understand_if
+l6: 没错
+xor: 就是这个意思哦~
+t0ast: 不过string.find() 找的是[hl]有没有包含这串字符[/hl]
+t0ast: 不是要求整个文件名完全一样
+-> after_explain_task_04
+
+= after_explain_task_04
+{ start_task_03_intro.understand_for && understand_if:
+    -> easter_egg_coding_pro
+- else:
+    -> after_explain_task_04_2
+}
+
+= easter_egg_coding_pro
+l6: ……等一下，{player_name}
+l6: 你之前说你没怎么写过代码，但我怎么觉得你上手快得有点离谱？
+t0ast: 你其实有代码基础对吗
+xor[async]: 呜哇！难道说我们不小心捡到什么隐藏大佬了吗？！(☆▽☆)
+zephyr[async]: 给大神跪了
+
+* [其实稍微接触过一点点其他语言]
+    t0ast: 啧，我就说。难怪连解释都省了
+    l6: 那早说嘛，害我刚才还绞尽脑汁想怎么用大白话讲 ipairs
+    t0ast: 不过你应该也能看出来，Lua 的某些语法和 c++、java 等常见编程语言稍有区别
+    zephyr: 对对，千万别记混了
+    -> after_explain_task_04_2
+
+* [纯靠猜的，英文单词凑一起大概能看懂！]
+    xor: 这就是传说中的“编程直觉”吗！(ﾉ>ω<)ﾉ
+    zephyr: 听见没L6，什么叫天赋型选手！
+    l6: 苦矣，这也言6
+    -> after_explain_task_04_2
+
+= after_explain_task_04_2
+zephyr: 试试看，把控制台里多余的垃圾全筛掉！
+~ start_lua_task("task_04_filter")
+-> END
+
+=== task_05_about_function ===
+xor: 怎么样怎么样，有吗？
+
+* [有，叫"aetheredu_roster_sync_b04.csv"]
+    -> after_find_roster
+
+= after_find_roster
+xor: 好耶！
+xor: [sticker:error_happy]
+t0ast: 行了，别光打印在自己控制台里了，把它拖回频道来让我看一眼
+l6: 最后一步很简单——[hl]保留刚才的 if，把里面那行 print() 换成先下载、再回传[/hl]：
+l6: [code]local data = dh.download(item)<br>dh.upload_loot(data)
+l6: 这里的 item 就是刚才找到的文件名
+l6: [hl]dh.download(item)[/hl] 会根据这个文件名下载对应的文件，并把文件内容返回给你
+l6: 所以我们用一个新的变量 data 把它接住
+zephyr: 然后把这个 data 交给 [hl]dh.upload_loot(data)[/hl]，就能把刚才下载的内容传回来了
+xor[async=0.4]: 从文件名到文件内容，再从你手里传回频道——完美接力！(☆▽☆)
+t0ast: 老规矩，只拉我们要的那一个，别顺手把别的垃圾全拖回来
+~ start_lua_task("task_05_loot")
 -> END

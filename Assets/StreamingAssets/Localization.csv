@@ -68,3 +68,29 @@ api_up_err_empty,[DH-UP] 回传失败：传入的数据为空,[DH-UP] Upload fai
 api_up_ok,[DH-UP] 战利品校验通过，已成功回传！,[DH-UP] Loot verified and uploaded successfully!
 api_up_wrong_file,[DH-UP] 收到数据，但似乎不是我们需要的目标文件。,[DH-UP] Data received, but it doesn't look like the target file.
 
+task_04_err_end,[TASK] 好像漏写了一个 end 哦！for 有一个 end，if 也要有一个 end，记得成双成对。,[TASK] Missing an 'end'! Both 'for' and 'if' need their own closing 'end'.
+task_04_err_then,[TASK] if 条件后面记得加上 then 呀！格式是：if string.find(item, "roster") then,[TASK] Don't forget 'then' after the if condition! Format: if string.find(item, "roster") then
+task_04_err_cn_quote,"[TASK] 检测到中文引号啦！""roster"" 和打印文本都要用英文半角双引号哦。","[TASK] Full-width quotes detected! Use standard ASCII double quotes for ""roster"" and strings."
+task_04_err_string_find,[TASK] 好像把 string.find 拼错了，检查一下中间的点号和拼写哦。,[TASK] Typo in string.find—check the dot and spelling.
+task_04_err_runtime,[TASK] 代码运行报错了，先看一下红色提示，检查一下 for / if / then / end 的配对吧。,[TASK] Runtime error. Check the red message and verify your for / if / then / end pairing.
+task_04_err_not_called,[TASK] 还没检测到 dh.fetch_index() 的调用哦，别把上一关的代码删掉啦！,[TASK] No call to dh.fetch_index() detected. Keep your code from the previous step!
+task_04_err_no_loop,[TASK] 还是要用 for _, item in ipairs(list) do ... end 遍历列表哦。,[TASK] You still need a for _, item in ipairs(list) do ... end loop to scan the list.
+task_04_err_no_filter,"[TASK] 还没用上条件筛选哦！在循环里加上 if string.find(item, ""roster"") then ... end 试试。","[TASK] No filter detected yet! Add if string.find(item, ""roster"") then ... end inside the loop."
+task_04_err_not_filtered_out,[TASK] 控制台里还是把其他无关文件也打印出来了，检查一下 print 有没有写进 if ... then ... end 里面？,[TASK] Unrelated files were still printed. Make sure print(...) is placed inside the if ... then ... end block!
+task_04_err_no_target,[TASK] 筛选后控制台里没看到带 roster 的目标文件哦，检查一下搜索关键词是不是写错了？,[TASK] The target file containing 'roster' didn't appear in the console. Double-check your search keyword!
+task_04_pass,[TASK PASS] 精准筛出目标文件：{0}！,[TASK PASS] Target file filtered out: {0}!
+
+task_05_err_end,[TASK] 好像漏写了一个 end 哦！for 有一个 end，if 也要有一个 end，记得成双成对。,[TASK] Missing an 'end'! Both 'for' and 'if' need their own closing 'end'.
+task_05_err_then,[TASK] if 条件后面记得加上 then 呀！格式是：if string.find(item, "roster") then,[TASK] Don't forget 'then' after the if condition! Format: if string.find(item, "roster") then
+task_05_err_cn_quote,"[TASK] 检测到中文引号啦！代码里的字符串必须用英文半角双引号 "" "" 包起来哦。","[TASK] Full-width quotes detected! Use standard ASCII double quotes "" "" for strings."
+task_05_err_prefix_download,[TASK] 漏掉前缀啦！记得写成 local data = dh.download(item),[TASK] Missed the prefix! Write local data = dh.download(item)
+task_05_err_prefix_upload,[TASK] 漏掉前缀啦！记得写成 dh.upload_loot(data),[TASK] Missed the prefix! Write dh.upload_loot(data)
+task_05_err_runtime,[TASK] 代码运行报错了，先看一下红色提示，检查一下函数名和 for / if / then / end 的配对吧。,[TASK] Runtime error. Check the red message and verify function names and for / if / then / end pairing.
+task_05_err_not_fetched,[TASK] 还没检测到 dh.fetch_index() 的调用哦，先拿到文件目录吧！,[TASK] No call to dh.fetch_index() detected. Fetch the file index first!
+task_05_err_no_loop,[TASK] 还是要用 for _, item in ipairs(list) do ... end 遍历列表哦。,[TASK] You still need a for _, item in ipairs(list) do ... end loop to scan the list.
+task_05_err_no_download,[TASK] 还没检测到 dh.download() 的调用哦！筛出目标文件后，记得用 local data = dh.download(item) 下载它。,[TASK] No call to dh.download() detected! Download the target file with local data = dh.download(item).
+task_05_err_download_wrong,[TASK] dh.download() 没下到目标文件哦，检查一下是不是传错了文件名，或者没放进 if 筛选里？,[TASK] dh.download() didn't fetch the target file. Check the argument or make sure it's inside the if block!
+task_05_err_no_upload,[TASK] 文件下载到了！最后一步，别忘了用 dh.upload_loot(data) 把它回传给 DH 终端。,[TASK] File downloaded! One last step: upload it with dh.upload_loot(data).
+task_05_err_upload_filename,[TASK] 你传给 dh.upload_loot() 的好像是文件名而不是文件内容！记得先 local data = dh.download(item)，再传 dh.upload_loot(data)。,[TASK] You passed a filename instead of file content to dh.upload_loot()! Download it into a variable first, then pass that variable.
+task_05_err_upload_wrong,[TASK] dh.upload_loot() 收到数据了，但不是我们需要的目标文件哦，检查一下 if 里的关键词是不是 "roster"？,[TASK] dh.upload_loot() received data, but it's not the target file. Check if your filter keyword is "roster"!
+task_05_pass,[TASK PASS] 闭环执行成功！目标清单已自动定位、下载并完成回传！,[TASK PASS] Full loop succeeded! Target roster automatically located, downloaded, and uploaded!

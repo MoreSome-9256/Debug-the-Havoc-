@@ -52,7 +52,9 @@ public class LuaTaskManager : MonoBehaviour
     {
         { "lua_lesson_01_ping", "task_01_ping" },
         { "lua_lesson_02_banner", "task_02_banner" },
-        { "level2_start", "task_03_fetch_index" }
+        { "level2_start", "task_03_fetch_index" },
+        { "after_fetch_index", "task_04_filter" },
+        { "task_05_about_function", "task_05_loot" }
     };
 
     private void Awake()
@@ -121,14 +123,18 @@ public class LuaTaskManager : MonoBehaviour
         {
             { "task_01_ping", ValidateTask01Ping },
             { "task_02_banner", ValidateTask02Banner },
-            { "task_03_fetch_index", ValidateTask03FetchIndex }
+            { "task_03_fetch_index", ValidateTask03FetchIndex },
+            { "task_04_filter", ValidateTask04Filter },
+            { "task_05_loot", ValidateTask05Loot }
         };
 
         _nextKnots = new Dictionary<string, string>
         {
             { "task_01_ping", "lua_lesson_02_banner" },
             { "task_02_banner", "lua_lesson_02_done" },
-            { "task_03_fetch_index", "" }
+            { "task_03_fetch_index", "start_task_04_intro" },
+            { "task_04_filter", "task_05_about_function" },
+            { "task_05_loot", "" }
         };
     }
 
@@ -335,5 +341,161 @@ public class LuaTaskManager : MonoBehaviour
         }
 
         return TaskValidationResult.Pass(Loc("task_03_pass", matchedCount));
+    }
+    private TaskValidationResult ValidateTask04Filter(string rawCode, LuaSandboxRunner.RunResult runResult)
+    {
+        // 1. 先排查语法与运行时报错
+        if (!runResult.IsSuccess)
+        {
+            if (rawCode.Contains("“") || rawCode.Contains("”") || rawCode.Contains("‘") || rawCode.Contains("’"))
+            {
+                return TaskValidationResult.Fail(Loc("task_04_err_cn_quote"));
+            }
+
+            if (runResult.Output.Contains("'end' expected"))
+            {
+                return TaskValidationResult.Fail(Loc("task_04_err_end"));
+            }
+
+            if (runResult.Output.Contains("'then' expected"))
+            {
+                return TaskValidationResult.Fail(Loc("task_04_err_then"));
+            }
+
+            if (Regex.IsMatch(rawCode, @"\bstring_find\b|\bstringfind\b|\bfind\s*\(\s*item"))
+            {
+                return TaskValidationResult.Fail(Loc("task_04_err_string_find"));
+            }
+
+            return TaskValidationResult.Fail(Loc("task_04_err_runtime"));
+        }
+
+        // 2. 检查是否调用了 dh.fetch_index()
+        bool calledFetch = runResult.Context.CallLogs.Any(c => c.FunctionName == "dh.fetch_index");
+        if (!calledFetch)
+        {
+            return TaskValidationResult.Fail(Loc("task_04_err_not_called"));
+        }
+
+        // 3. 检查是否保留了 for 循环
+        bool hasForLoop = Regex.IsMatch(rawCode, @"\bfor\b.*\bin\b\s+i?pairs\s*\(");
+        if (!hasForLoop)
+        {
+            return TaskValidationResult.Fail(Loc("task_04_err_no_loop"));
+        }
+
+        // 4. 检查是否写了 if ... string.find(...)（宽容匹配，不死卡变量名和打印前缀文案）
+        bool hasIfFilter = Regex.IsMatch(rawCode, @"\bif\b[\s\S]*\bstring\.find\s*\(");
+        if (!hasIfFilter)
+        {
+            return TaskValidationResult.Fail(Loc("task_04_err_no_filter"));
+        }
+
+        // 5. 核心输出校验：控制台里必须出现目标文件，且不能混入其他无关文件
+        const string targetFile = "aetheredu_roster_sync_b04.csv";
+        string output = runResult.Output ?? "";
+
+        bool hasTarget = output.Contains(targetFile);
+        bool hasUnrelatedFile = DHApiLibrary.GetMockFileNames()
+            .Any(name => name != targetFile && output.Contains(name));
+
+        if (!hasTarget)
+        {
+            return TaskValidationResult.Fail(Loc("task_04_err_no_target"));
+        }
+
+        if (hasUnrelatedFile)
+        {
+            return TaskValidationResult.Fail(Loc("task_04_err_not_filtered_out"));
+        }
+
+        // 6. 全部通过
+        return TaskValidationResult.Pass(Loc("task_04_pass", targetFile));
+    }
+    private TaskValidationResult ValidateTask05Loot(string rawCode, LuaSandboxRunner.RunResult runResult)
+    {
+        // 1. 先排查语法与运行时报错
+        if (!runResult.IsSuccess)
+        {
+            if (rawCode.Contains("“") || rawCode.Contains("”") || rawCode.Contains("‘") || rawCode.Contains("’"))
+            {
+                return TaskValidationResult.Fail(Loc("task_05_err_cn_quote"));
+            }
+
+            if (runResult.Output.Contains("'end' expected"))
+            {
+                return TaskValidationResult.Fail(Loc("task_05_err_end"));
+            }
+
+            if (runResult.Output.Contains("'then' expected"))
+            {
+                return TaskValidationResult.Fail(Loc("task_05_err_then"));
+            }
+
+            if (Regex.IsMatch(rawCode, @"(?<!\.)\bdownload\s*\("))
+            {
+                return TaskValidationResult.Fail(Loc("task_05_err_prefix_download"));
+            }
+
+            if (Regex.IsMatch(rawCode, @"(?<!\.)\bupload_loot\s*\("))
+            {
+                return TaskValidationResult.Fail(Loc("task_05_err_prefix_upload"));
+            }
+
+            return TaskValidationResult.Fail(Loc("task_05_err_runtime"));
+        }
+
+        var logs = runResult.Context.CallLogs;
+
+        // 2. 检查是否调用了 dh.fetch_index()
+        bool calledFetch = logs.Any(c => c.FunctionName == "dh.fetch_index");
+        if (!calledFetch)
+        {
+            return TaskValidationResult.Fail(Loc("task_05_err_not_fetched"));
+        }
+
+        // 3. 检查是否保留了 for 循环
+        bool hasForLoop = Regex.IsMatch(rawCode, @"\bfor\b.*\bin\b\s+i?pairs\s*\(");
+        if (!hasForLoop)
+        {
+            return TaskValidationResult.Fail(Loc("task_05_err_no_loop"));
+        }
+
+        // 4. 检查 dh.download() 是否调用且命中了目标文件
+        const string targetFile = "aetheredu_roster_sync_b04.csv";
+        var downloadCalls = logs.Where(c => c.FunctionName == "dh.download").ToList();
+        if (downloadCalls.Count == 0)
+        {
+            return TaskValidationResult.Fail(Loc("task_05_err_no_download"));
+        }
+
+        bool downloadedTarget = downloadCalls.Any(c => c.Args == targetFile && c.ReturnValue == "OK");
+        if (!downloadedTarget)
+        {
+            return TaskValidationResult.Fail(Loc("task_05_err_download_wrong"));
+        }
+
+        // 5. 检查 dh.upload_loot() 调用与结果
+        var uploadCalls = logs.Where(c => c.FunctionName == "dh.upload_loot").ToList();
+        if (uploadCalls.Count == 0)
+        {
+            return TaskValidationResult.Fail(Loc("task_05_err_no_upload"));
+        }
+
+        bool uploadedTarget = uploadCalls.Any(c => c.ReturnValue == "true");
+        if (!uploadedTarget)
+        {
+            // 常见新手坑：直接把文件名 item 传给了 upload_loot
+            bool passedFilename = uploadCalls.Any(c => c.Args.Contains(".csv") || c.Args.Contains(".log") || c.Args.Contains(".json"));
+            if (passedFilename)
+            {
+                return TaskValidationResult.Fail(Loc("task_05_err_upload_filename"));
+            }
+
+            return TaskValidationResult.Fail(Loc("task_05_err_upload_wrong"));
+        }
+
+        // 6. 全部通过
+        return TaskValidationResult.Pass(Loc("task_05_pass"));
     }
 }

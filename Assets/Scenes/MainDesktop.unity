@@ -6074,7 +6074,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   forceFreshStartInEditor: 1
-  debugStartKnot: start_task_03_intro
+  debugStartKnot: task_05_about_function
   inkStoryFile: {fileID: 6231892579173505729, guid: 362ad564a3602074baf7353cc2826116, type: 3}
   dialogueI18nCsv: {fileID: 0}
   chatFeed: {fileID: 982257888}
