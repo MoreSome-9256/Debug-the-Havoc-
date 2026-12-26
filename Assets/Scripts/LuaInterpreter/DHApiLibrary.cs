@@ -62,6 +62,8 @@ public static class DHApiLibrary
     };
 
     public static IEnumerable<string> GetMockFileNames() => MockFiles.Keys;
+    public static string GetMockFileContent(string fileName) =>
+    MockFiles.TryGetValue(fileName, out string content) ? content : string.Empty;
 
     private static string Loc(string key, params object[] args)
     {

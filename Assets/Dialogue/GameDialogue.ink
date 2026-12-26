@@ -441,9 +441,14 @@ zephyr: 我们的目标，是AetherCorp旗下刚收购的那个智慧校园子�
 = mission_aethercorp_detail
 xor: 是一个天天发通稿吹自己“AI 赋能未来”，背地里全网疯抢数据的科技巨头(¬_¬)
 zephyr: 狗屁科技巨头
-t0ast[async]: 我们怀疑他们最近的公开接口有鬼
-t0ast: 打算看看他们的公开存储桶和目录索引里到底暴露了什么配置
-l6: 准确来说，今晚只是第一阶段：外围侦察与数据筛选
+zephyr: 你们前几天刷到那个瓜没？
+t0ast: 嗯，他们搞的那个智慧校园试点泄露了学生隐私
+xor[async]: 对对对！我前两天也在社交平台刷到了，好像流出了几张课堂监控截图，还有考勤和迟到记录什么的(´･ω･`)
+l6: 官方当时光速发了声明，咬死说是“个别学校配置失误，仅供教学辅助”就把热度压下去了
+zephyr: 鬼才信
+t0ast: 既然他们一口咬定是“配置失误”，我们就顺手查查他们的公开存储桶和目录索引
+t0ast: 看看里面到底还暴露了什么鬼东西
+l6: 不过今晚只是第一阶段：外围侦察与数据筛选
 l6: 不尝试绕过访问控制，不修改任何配置，也不触碰核心数据库
 l6: 今晚只检查无需绕过访问控制就能访问的公开资源
 l6: 把里面的元数据、配置文件和哈希值筛一遍
@@ -698,6 +703,7 @@ xor: 怎么样怎么样，有吗？
     -> after_find_roster
 
 = after_find_roster
+~ trigger_event("update_info:level2_found_roster")
 xor: 好耶！
 xor: [sticker:error_happy]
 t0ast: 行了，别光打印在自己控制台里了，把它拖回频道来让我看一眼
@@ -710,4 +716,12 @@ zephyr: 然后把这个 data 交给 [hl]dh.upload_loot(data)[/hl]，就能把刚
 xor[async=0.4]: 从文件名到文件内容，再从你手里传回频道——完美接力！(☆▽☆)
 t0ast: 老规矩，只拉我们要的那一个，别顺手把别的垃圾全拖回来
 ~ start_lua_task("task_05_loot")
+-> END
+
+=== task_05_success ===
+~ trigger_event("update_info:level2_roster_downloaded")
+zephyr: 漂亮！到手了
+xor: [sticker:error_happy]
+xor: 辛苦{player_name}酱啦！
+xor: 快快快，打开看看里面有什么大瓜！(☆▽☆)
 -> END

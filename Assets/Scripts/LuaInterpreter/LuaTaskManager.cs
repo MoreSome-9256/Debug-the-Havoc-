@@ -134,7 +134,7 @@ public class LuaTaskManager : MonoBehaviour
             { "task_02_banner", "lua_lesson_02_done" },
             { "task_03_fetch_index", "start_task_04_intro" },
             { "task_04_filter", "task_05_about_function" },
-            { "task_05_loot", "" }
+            { "task_05_loot", "task_05_success" }
         };
     }
 
