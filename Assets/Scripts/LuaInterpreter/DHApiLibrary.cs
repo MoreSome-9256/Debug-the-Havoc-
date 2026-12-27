@@ -54,16 +54,48 @@ public static class DHApiLibrary
         { "ssl_cert_renew_job.log",         "[OK] Certificate valid until 2027-06-15. Auto-renew enabled." },
         { "tmp_healthcheck_dump.json",      "{\"uptime\":\"48d 12h\",\"load\":0.14,\"mem_free\":\"6.2GB\"}" },
         { "legacy_auth_proxy_cfg.ini",      "[proxy]\nmode=readonly\nrate_limit=60/min\npii_filter=strict" },
-        // ↓↓↓ 真正的目标文件：内容走 Localization.csv 动态取词
-        { "aetheredu_roster_sync_b04.csv", "TENANT_ID,ENTITY_NAME,NOTE,HASH\nEDU-019,St_Jude_High_Legacy,Cafeteria card & art homework review queue,DH_LOOT_ROSTER_OK\nEDU-019,Art_Dept,Final_Art_Project_v19_REAL.psd [Pending: sunglasses pixel cat doodle]" },
+        // 动态按当前语言加载 Resources/MockFiles/aetheredu_roster_sync_b04_{zh/en}.csv
+        { "aetheredu_roster_sync_b04.csv",  "__CSV__:aetheredu_roster_sync_b04" },
         { "bucket_lifecycle_policy.json",   "{\"rules\":[{\"id\":\"expire-tmp\",\"days\":30}]}" },
         { "robots_edge_override.txt",       "User-agent: *\nDisallow: /internal/\nAllow: /pub-index/" },
         { "worker_node_07_heartbeat.log",   "[BEAT] 04:12:08 ok\n[BEAT] 04:12:18 ok\n[BEAT] 04:12:28 ok" }
     };
 
     public static IEnumerable<string> GetMockFileNames() => MockFiles.Keys;
-    public static string GetMockFileContent(string fileName) =>
-    MockFiles.TryGetValue(fileName, out string content) ? content : string.Empty;
+
+    public static string GetMockFileContent(string fileName)
+    {
+        if (!MockFiles.TryGetValue(fileName, out string content))
+            return string.Empty;
+
+        return ResolveMockContent(content);
+    }
+
+    private static string ResolveMockContent(string raw)
+    {
+        if (raw.StartsWith("__CSV__:"))
+        {
+            string baseName = raw.Substring("__CSV__:".Length);
+            return LoadMockCsv(baseName, "TENANT_ID,NOTE\nEDU-019,DH_LOOT_ROSTER_OK");
+        }
+        return raw;
+    }
+
+    private static string LoadMockCsv(string resourceName, string fallback)
+    {
+        string langSuffix = LocalizationManager.CurrentLanguage == GameLanguage.EN ? "en" : "zh";
+
+        // 优先加载对应语言版本（如 aetheredu_roster_sync_b04_en）
+        TextAsset asset = Resources.Load<TextAsset>($"MockFiles/{resourceName}_{langSuffix}");
+
+        // 找不到时兜底加载无后缀原文件（如 aetheredu_roster_sync_b04）
+        if (asset == null)
+        {
+            asset = Resources.Load<TextAsset>($"MockFiles/{resourceName}");
+        }
+
+        return asset != null ? asset.text : fallback;
+    }
 
     private static string Loc(string key, params object[] args)
     {
@@ -143,8 +175,9 @@ public static class DHApiLibrary
             }
 
             string fileName = arg.String.Trim();
-            if (MockFiles.TryGetValue(fileName, out string content))
+            if (MockFiles.TryGetValue(fileName, out string rawContent))
             {
+                string content = ResolveMockContent(rawContent);
                 ctx.LogConsole(Loc("api_fs_dl_ok", fileName, content.Length));
                 ctx.RecordCall("dh.download", fileName, "OK");
                 return DynValue.NewString(content);

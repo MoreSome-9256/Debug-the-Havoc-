@@ -207,6 +207,11 @@ public class InkDialogueDriver : MonoBehaviour
                     codeWindowController.ApplyInfoPreset(infoId);
                 }
             }
+            else if (eventId == "wait_open_roster_csv")
+            {
+                _isWaitingForLuaTask = true; // 暂停对话流，等玩家点开超链接
+                SaveInkSnapshot();
+            }
             else
             {
                 OnGameEventTriggered?.Invoke(eventId);
@@ -235,6 +240,13 @@ public class InkDialogueDriver : MonoBehaviour
         _isWaitingForLuaTask = false;
         _isWaitingForChoice = false;
         OnChoicesCleared?.Invoke();
+
+        _hasTriggeredRosterOpenTimer = false;
+        if (_delayedResumeRoutine != null)
+        {
+            StopCoroutine(_delayedResumeRoutine);
+            _delayedResumeRoutine = null;
+        }
 
         _story.ChoosePathString(knotName);
         ResumeFlow();
@@ -320,6 +332,30 @@ public class InkDialogueDriver : MonoBehaviour
     {
         if (_flowCoroutine != null) StopCoroutine(_flowCoroutine);
         _flowCoroutine = StartCoroutine(RunFlowRoutine(initialDelay));
+    }
+
+    private bool _hasTriggeredRosterOpenTimer = false;
+    private Coroutine _delayedResumeRoutine;
+
+    /// <summary>
+    /// 当玩家点击 INFO 栏里的 CSV 超链接时调用：等待 delaySeconds 秒后自动进入下一段对话
+    /// </summary>
+    public void NotifyEventWithDelayedResume(string nextKnot, float delaySeconds = 10f)
+    {
+        Debug.Log($"[InkDriver] 收到延时恢复请求: nextKnot={nextKnot}, delay={delaySeconds}, alreadyTriggered={_hasTriggeredRosterOpenTimer}");
+        if (_hasTriggeredRosterOpenTimer) return; // 防抖：只触发一次
+        _hasTriggeredRosterOpenTimer = true;
+
+        if (_delayedResumeRoutine != null) StopCoroutine(_delayedResumeRoutine);
+        _delayedResumeRoutine = StartCoroutine(DelayedResumeRoutine(nextKnot, delaySeconds));
+    }
+
+    private IEnumerator DelayedResumeRoutine(string nextKnot, float delaySeconds)
+    {
+        yield return new WaitForSeconds(delaySeconds);
+        Debug.Log($"[InkDriver] 10秒倒计时结束，准备跳转到: {nextKnot}");
+        _delayedResumeRoutine = null;
+        CompleteLuaTask(nextKnot);
     }
 
     private string _lastPrivateSpeaker = "";

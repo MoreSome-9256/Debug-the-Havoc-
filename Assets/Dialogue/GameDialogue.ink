@@ -724,4 +724,67 @@ zephyr: 漂亮！到手了
 xor: [sticker:error_happy]
 xor: 辛苦{player_name}酱啦！
 xor: 快快快，打开看看里面有什么大瓜！(☆▽☆)
+l6: 点INFO栏高亮的超链接就可以打开了
+~ trigger_event("wait_open_roster_csv")
+-> END
+
+=== after_open_roster_csv ===
+// 玩家点开 CSV 并看完 10 秒后的下一段对话
+t0ast: ……？
+l6: …………？
+xor[async]: 诶？
+xor: 诶诶？？
+zephyr[async]: ……等等
+xor: [sticker:error_thinking]
+zephyr: St_Jude_High_Legacy
+zephyr: classroom_id
+zephyr: “疑似趴桌/未注视讲台”
+zephyr: 这他妈都是啥啊
+xor[async]: 马萨卡？
+l6[async]: AetherEdu 的边缘测试桶里还存着高中的考勤表？
+t0ast: 我怎么觉得不是测试桶里存着高中表
+t0ast: 而是就他妈的把高中教务同步文件拖回来了？！
+
+* [纳尼怎会如此]
+    -> realize_wrong_target
+
+* [该不会是我传错文件了吧…？]
+    -> realize_wrong_target
+
+* [路径或者地址真的没问题吗？]
+    -> realize_wrong_target
+
+= realize_wrong_target
+system: Elias 上线
+eli: 。
+eli: 198.51.100.0。
+eli: .99 段才是AetherEdu 的公开基础设施测试池
+eli: .100 是他们部署在合作高中里的租户数据同步节点。
+eli: @Zephrus
+zephyr: 卧槽 # typing:0.5
+zephyr: 卧槽卧槽！！！！ # typing:1.0
+zephyr: 史上最大的烂尾！！ # typing:1.0
+xor[async]: sos哈哈哈哈哈哈哈哈哈哈哈
+l6[async]: ……
+xor: [sticker:error_lol]
+t0ast: [sticker:error_speechless]
+eli: 闹了半天，又是“全员就位”又是三层跳板
+eli: 结果各位就跑去翻了人家高中的考勤表？
+zephyr: 喂！两个网段就差一位，域名还全挂在 aetheredu-cloud.net 底下，记混了很正常吧！！
+eli: 是吗。
+eli: 那昨晚是谁给我发语音，一边打嗝一边喊“把 99 改成 100 凑个整吉利”的？
+l6: ……？
+t0ast[async]: lol
+zephyr: 靠、靠北！你不是说你睡了吗！！
+zephyr: 那只是功能性饮料！是我的魔爪伏特加特调！
+xor: 草生
+xor: [sticker:error_lol]
+eli[async]: 。
+eli: 要不是怕你哪天顺手把咱们基地的路由器也给黑了，我才懒得看这出闹剧。
+xor: 嘴上说着懒得看，结果还是第一时间上线救场了呢E君~ ( •̀ ω •́ )✧
+eli: 闭嘴。 # delay:3.0
+xor: 诶？等等等等！！
+xor: 先别笑Z君了，你们快看表格第5行那个 EDU019_1099 ！！
+xor: Final_Art_Project_v19_REAL.psd [待审: 墨镜error猫]`……
+xor: @X;3wacdP ！！这该不会是你的美术作业吧？！(ﾟДﾟ≡ﾟдﾟ)
 -> END

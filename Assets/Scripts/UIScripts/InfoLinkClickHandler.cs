@@ -30,6 +30,11 @@ public class InfoLinkClickHandler : MonoBehaviour, IPointerClickHandler
             string fileName = "aetheredu_roster_sync_b04.csv";
             string content = DHApiLibrary.GetMockFileContent(fileName);
             fileViewerWindow.Open(fileName, content);
+            // 打开 CSV 窗口之后
+            if (InkDialogueDriver.Instance != null)
+            {
+                InkDialogueDriver.Instance.NotifyEventWithDelayedResume("after_open_roster_csv", 10f);
+            }
         }
     }
 }
