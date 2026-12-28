@@ -50,7 +50,7 @@ xor: Zephyr君对着纯路人单方面输出了半天加密货币报酬和保密
 zephyr: 啊这这这，这是技术性失误！纯属技术性失误！
 l6: 行了，既然是误闯进来的普通网友，赶紧把端口封了让人家走吧，别把人卷进麻烦里
 xor: 等等，人家好像还没弄清楚自己到底进了什么地方呢www
-zephyr: 咳……简单来说，你现在看到的是一个不太方便公开介绍的技术交流群
+zephyr: ……简单来说，你现在看到的是一个不太方便公开介绍的技术交流群
 
 * [等等，所以你们不是arg策划？你们是真的黑客？！]
     zephyr[id=z_hacker_slip]: 我们当然是黑客！
@@ -688,7 +688,7 @@ zephyr[async]: 给大神跪了
 * [纯靠猜的，英文单词凑一起大概能看懂！]
     xor: 这就是传说中的“编程直觉”吗！(ﾉ>ω<)ﾉ
     zephyr: 听见没L6，什么叫天赋型选手！
-    l6: 苦矣，这也言6
+    l6: 苦也，这也言6
     -> after_explain_task_04_2
 
 = after_explain_task_04_2
@@ -787,4 +787,67 @@ xor: 诶？等等等等！！
 xor: 先别笑Z君了，你们快看表格第5行那个 EDU019_1099 ！！
 xor: Final_Art_Project_v19_REAL.psd [待审: 墨镜error猫]`……
 xor: @X;3wacdP ！！这该不会是你的美术作业吧？！(ﾟДﾟ≡ﾟдﾟ)
+xp: ……？
+xp: 啊、怎么突然艾特我……
+xp: 我看看……
+l6[async]: 难道说 # delay:2.0
+xp: 诶？！这、这真的是我在美术教室交的作业……
+xp: 怎么会出现在你们拉回来的文件里……？
+zephyr[async]: 卧槽真的假的，我随手抄错一个 IP 都能精准摸到咱们自己人的学校？！
+xp: 而且那个0.34的“LOW_ENGAGE”是什么意思…（小声
+t0ast[async]: 所以XP的高中也是 AetherEdu 的试点学校？
+eli: ……
+eli: 表头里有些字段不对劲
+zephyr: 啊？
+
+* [是 student_uid, classroom_id 和 attendance_status]
+    l6: 这些倒都是高中数据库的常见属性…
+    xor: 但是后面居然还挂着 attention_score、device_activity、ai_tutor_usage？！
+    -> find_extra_attribute
+
+* [是 attention_score, engagement_level 和 device_activity]
+    xor: 确实呢，怎么会有这些Σ(°Д°;
+    -> find_extra_attribute
+
+= find_extra_attribute
+t0ast: 哈，好家伙。专注度和 AI 助手使用情况都来了
+zephyr[async]: 我去这岂不是上课低个头都要被记下来？
+xp: 我明明一直在画画，只是没开他们那个 AI 助手而已……
+zephyr: 他们在用这套系统监视学生？
+zephyr: 这tm是人能干出来的事？？
+l6[async]: 没有人类了（
+l6: 为什么也要记录ai使用情况啊…？
+zephyr[async]: 还有最右两列，insight_profile_id和sync_job_id是什么意思？
+t0ast: insight_profile_id，字面意思是“洞察档案ID”
+t0ast: 正常同步学校名单，有学号就够了
+xor[async]: 所以多挂一个档案编号，说明后台给每个人单独建了分析档案(°ロ°) !?
+t0ast: 而且它把现实教室里的考勤、专注度，和 AI 助手里的提问记录全绑进同一张表了
+xp: ……所以，我画画时没用那个 AI 助手，也被记录在这个档案里了吗？
+xor: 吓哭了(；´д｀)ゞ
+l6: 最后一列 sync_job_id 全都是同一个值：EDU_INSIGHT_PILOT_B04
+zephyr: 靠，所以这份名单还是某个同步任务的下游输入
+t0ast: 那数据都被送到哪了？
+zephyr[async]: 又是 insight 又是 pilot 的……听着像 AetherCorp 内部哪个试点项目？
+eli: ……
+eli: 是 AetherEdu Student Insight Program。
+eli: 对外宣传是“辅助教师了解学情、优化教学资源”
+t0ast: 哈，又是熟悉的公关话术。那对内呢？
+eli: ……分成两条线，一条搞课堂行为分析，一条推 AI 学习助手。但底层共享同一套学生档案。
+eli: 不过他们以前可不会把这种学校端同步表直接挂在外面
+l6: 所以你觉得，前几天网上漏出来的课堂截图和考勤表，就是这套系统流出去的？
+eli: 八九不离十。但光凭一张 CSV，AetherCorp 照样可以甩锅说是“测试占位符”或“学校配置失误”。
+
+*[所以还差一份能把他们捶死的证据？]
+    -> start_find_proof
+
+= start_find_proof
+t0ast: 确实
+zephyr: 既然这台机器上跑着相关的同步任务
+zephyr: 那我赌还有别的跟这个项目有关的文档或配置
+zephyr: 有感觉吗
+eli: 别光盯着 CSV 了，{player_name}。
+eli: 既然刚才那份文件是你拉回来的，这次就交给你了——[hl]自己去目录里把和 `EDU_INSIGHT_PILOT_B04` 相关的内部文档翻出来，传回频道[/hl]
+xor: 这次可没有现成模板了哦~不过思路和刚才都是一样的！
+zephyr: 加油{player_name}，靠你了！
+~ start_lua_task("task_06_day1_final")
 -> END

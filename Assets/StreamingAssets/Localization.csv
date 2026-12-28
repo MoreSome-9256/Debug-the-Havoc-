@@ -94,3 +94,19 @@ task_05_err_no_upload,[TASK] 文件下载到了！最后一步，别忘了用 dh
 task_05_err_upload_filename,[TASK] 你传给 dh.upload_loot() 的好像是文件名而不是文件内容！记得先 local data = dh.download(item)，再传 dh.upload_loot(data)。,[TASK] You passed a filename instead of file content to dh.upload_loot()! Download it into a variable first, then pass that variable.
 task_05_err_upload_wrong,[TASK] dh.upload_loot() 收到数据了，但不是我们需要的目标文件哦，检查一下 if 里的关键词是不是 "roster"？,[TASK] dh.upload_loot() received data, but it's not the target file. Check if your filter keyword is "roster"!
 task_05_pass,[TASK PASS] 闭环执行成功！目标清单已自动定位、下载并完成回传！,[TASK PASS] Full loop succeeded! Target roster automatically located, downloaded, and uploaded!
+
+task_06_err_end,[TASK] 好像漏写了一个 end 哦！for 和 if 都要有对应的 end 闭合。,[TASK] Missing an 'end'! Both 'for' and 'if' need their own closing 'end'.
+task_06_err_then,[TASK] if 条件后面记得加上 then 呀！,[TASK] Don't forget 'then' after the if condition!
+task_06_err_cn_quote,"[TASK] 检测到中文引号啦！代码里的字符串必须用英文半角双引号 "" "" 包起来。","[TASK] Full-width quotes detected! Use standard ASCII double quotes "" "" for strings."
+task_06_err_prefix_download,[TASK] 漏掉前缀啦！记得写成 dh.download(item),[TASK] Missed the prefix! Write dh.download(item)
+task_06_err_prefix_upload,[TASK] 漏掉前缀啦！记得写成 dh.upload_loot(data),[TASK] Missed the prefix! Write dh.upload_loot(data)
+task_06_err_runtime,[TASK] 代码运行报错了，先看一下红色提示，检查一下函数名和 for / if / then / end 的配对吧。,[TASK] Runtime error. Check the red message and verify function names and for / if / then / end pairing.
+task_06_err_not_fetched,[TASK] 还没检测到 dh.fetch_index() 的调用哦，先拿到文件目录吧！,[TASK] No call to dh.fetch_index() detected. Fetch the file index first!
+task_06_err_no_loop,[TASK] 记得用 for ... in ipairs(list) do ... end 遍历整个目录哦。,[TASK] Use a for ... in ipairs(list) do ... end loop to scan the directory.
+task_06_err_no_download,[TASK] 还没检测到 dh.download() 的调用哦！筛出目标文档后记得下载它。,[TASK] No call to dh.download() detected! Download the target document after filtering.
+task_06_err_wrong_file,[TASK] 没下到目标文档哦，检查一下你的筛选关键词是不是太偏了？,[TASK] Didn't download the target document. Double-check your filter keyword!
+task_06_err_too_many,[TASK] 你顺手把其他无关文件也下载下来了！记得把筛选条件收紧，只留那一份目标文档。,[TASK] You downloaded extra unrelated files! Tighten your filter so only the target document matches.
+task_06_err_no_upload,[TASK] 目标文档已经找到了！最后一步，记得用 dh.upload_loot(data) 把它回传给频道。,[TASK] Target document found! One last step: send it back with dh.upload_loot(data).
+task_06_err_upload_filename,[TASK] 你传给 dh.upload_loot() 的好像是文件名而不是文件内容！记得先 local data = dh.download(item)，再传 dh.upload_loot(data)。,[TASK] You passed a filename instead of file content to dh.upload_loot()! Download it first, then upload the content.
+task_06_err_upload_wrong,[TASK] dh.upload_loot() 收到数据了，但不是我们要的那份内部文档哦。,[TASK] dh.upload_loot() received data, but it's not the internal document we're looking for.
+task_06_pass,[TASK PASS] 精准定位并回传内部文档：edu_insight_pilot_b04_review.md！,[TASK PASS] Precisely located and uploaded internal doc: edu_insight_pilot_b04_review.md!

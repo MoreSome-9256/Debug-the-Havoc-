@@ -54,7 +54,8 @@ public class LuaTaskManager : MonoBehaviour
         { "lua_lesson_02_banner", "task_02_banner" },
         { "level2_start", "task_03_fetch_index" },
         { "after_fetch_index", "task_04_filter" },
-        { "task_05_about_function", "task_05_loot" }
+        { "task_05_about_function", "task_05_loot" },
+        { "start_find_proof", "task_06_day1_final" }
     };
 
     private void Awake()
@@ -125,7 +126,8 @@ public class LuaTaskManager : MonoBehaviour
             { "task_02_banner", ValidateTask02Banner },
             { "task_03_fetch_index", ValidateTask03FetchIndex },
             { "task_04_filter", ValidateTask04Filter },
-            { "task_05_loot", ValidateTask05Loot }
+            { "task_05_loot", ValidateTask05Loot },
+            { "task_06_day1_final", ValidateTask06Day1Final }
         };
 
         _nextKnots = new Dictionary<string, string>
@@ -134,7 +136,8 @@ public class LuaTaskManager : MonoBehaviour
             { "task_02_banner", "lua_lesson_02_done" },
             { "task_03_fetch_index", "start_task_04_intro" },
             { "task_04_filter", "task_05_about_function" },
-            { "task_05_loot", "task_05_success" }
+            { "task_05_loot", "task_05_success" },
+            { "task_06_day1_final", "" }
         };
     }
 
@@ -497,5 +500,95 @@ public class LuaTaskManager : MonoBehaviour
 
         // 6. 全部通过
         return TaskValidationResult.Pass(Loc("task_05_pass"));
+    }
+    private TaskValidationResult ValidateTask06Day1Final(string rawCode, LuaSandboxRunner.RunResult runResult)
+    {
+        // 1. 语法与运行时报错
+        if (!runResult.IsSuccess)
+        {
+            if (rawCode.Contains("“") || rawCode.Contains("”") || rawCode.Contains("‘") || rawCode.Contains("’"))
+            {
+                return TaskValidationResult.Fail(Loc("task_06_err_cn_quote"));
+            }
+
+            if (runResult.Output.Contains("'end' expected"))
+            {
+                return TaskValidationResult.Fail(Loc("task_06_err_end"));
+            }
+
+            if (runResult.Output.Contains("'then' expected"))
+            {
+                return TaskValidationResult.Fail(Loc("task_06_err_then"));
+            }
+
+            if (Regex.IsMatch(rawCode, @"(?<!\.)\bdownload\s*\("))
+            {
+                return TaskValidationResult.Fail(Loc("task_06_err_prefix_download"));
+            }
+
+            if (Regex.IsMatch(rawCode, @"(?<!\.)\bupload_loot\s*\("))
+            {
+                return TaskValidationResult.Fail(Loc("task_06_err_prefix_upload"));
+            }
+
+            return TaskValidationResult.Fail(Loc("task_06_err_runtime"));
+        }
+
+        var logs = runResult.Context.CallLogs;
+
+        // 2. 检查是否调用了 dh.fetch_index()
+        if (!logs.Any(c => c.FunctionName == "dh.fetch_index"))
+        {
+            return TaskValidationResult.Fail(Loc("task_06_err_not_fetched"));
+        }
+
+        // 3. 检查是否使用了 for 循环
+        if (!Regex.IsMatch(rawCode, @"\bfor\b.*\bin\b\s+i?pairs\s*\("))
+        {
+            return TaskValidationResult.Fail(Loc("task_06_err_no_loop"));
+        }
+
+        // 4. 检查 dh.download()：必须命中目标文件，且不能顺手下载其他无关文件
+        const string targetFile = "edu_insight_pilot_b04_review.md";
+        var downloadCalls = logs.Where(c => c.FunctionName == "dh.download").ToList();
+        if (downloadCalls.Count == 0)
+        {
+            return TaskValidationResult.Fail(Loc("task_06_err_no_download"));
+        }
+
+        bool downloadedTarget = downloadCalls.Any(c => c.Args == targetFile && c.ReturnValue == "OK");
+        if (!downloadedTarget)
+        {
+            return TaskValidationResult.Fail(Loc("task_06_err_wrong_file"));
+        }
+
+        bool downloadedOthers = downloadCalls.Any(c => c.Args != targetFile && c.ReturnValue == "OK");
+        if (downloadedOthers)
+        {
+            return TaskValidationResult.Fail(Loc("task_06_err_too_many"));
+        }
+
+        // 5. 检查 dh.upload_loot() 调用与结果
+        var uploadCalls = logs.Where(c => c.FunctionName == "dh.upload_loot").ToList();
+        if (uploadCalls.Count == 0)
+        {
+            return TaskValidationResult.Fail(Loc("task_06_err_no_upload"));
+        }
+
+        bool uploadedTarget = uploadCalls.Any(c => c.ReturnValue == "true");
+        if (!uploadedTarget)
+        {
+            bool passedFilename = uploadCalls.Any(c =>
+                c.Args.Contains(".md") || c.Args.Contains(".csv") || c.Args.Contains(".log") || c.Args.Contains(".json"));
+            if (passedFilename)
+            {
+                return TaskValidationResult.Fail(Loc("task_06_err_upload_filename"));
+            }
+
+            return TaskValidationResult.Fail(Loc("task_06_err_upload_wrong"));
+        }
+
+        // 6. 全部通过
+        return TaskValidationResult.Pass(Loc("task_06_pass"));
     }
 }

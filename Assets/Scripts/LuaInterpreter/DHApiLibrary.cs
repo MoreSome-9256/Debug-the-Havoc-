@@ -58,7 +58,7 @@ public static class DHApiLibrary
         { "aetheredu_roster_sync_b04.csv",  "__CSV__:aetheredu_roster_sync_b04" },
         { "bucket_lifecycle_policy.json",   "{\"rules\":[{\"id\":\"expire-tmp\",\"days\":30}]}" },
         { "robots_edge_override.txt",       "User-agent: *\nDisallow: /internal/\nAllow: /pub-index/" },
-        { "worker_node_07_heartbeat.log",   "[BEAT] 04:12:08 ok\n[BEAT] 04:12:18 ok\n[BEAT] 04:12:28 ok" }
+        { "edu_insight_pilot_b04_review.md", "__CSV__:edu_insight_pilot_b04_review" },
     };
 
     public static IEnumerable<string> GetMockFileNames() => MockFiles.Keys;
@@ -201,7 +201,7 @@ public static class DHApiLibrary
             }
 
             string payload = arg.String;
-            bool isTargetLoot = payload.Contains("DH_LOOT_ROSTER_OK");
+            bool isTargetLoot = payload.Contains("DH_LOOT_ROSTER_OK") || payload.Contains("DH_LOOT_REVIEW_OK");
             string shortArg = payload.Length > 24 ? payload.Substring(0, 24) + "..." : payload;
 
             if (isTargetLoot)
