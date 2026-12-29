@@ -29,12 +29,13 @@ public class InfoLinkClickHandler : MonoBehaviour, IPointerClickHandler
         {
             string fileName = "aetheredu_roster_sync_b04.csv";
             string content = DHApiLibrary.GetMockFileContent(fileName);
-            fileViewerWindow.Open(fileName, content);
-            // 打开 CSV 窗口之后
-            if (InkDialogueDriver.Instance != null)
-            {
-                InkDialogueDriver.Instance.NotifyEventWithDelayedResume("after_open_roster_csv", 10f);
-            }
+            fileViewerWindow.Open(fileName, content, linkId);
+        }
+        else if (linkId == "review_md" && fileViewerWindow != null)
+        {
+            string fileName = "edu_insight_pilot_b04_review.md";
+            string content = DHApiLibrary.GetMockFileContent(fileName);
+            fileViewerWindow.Open(fileName, content, linkId);
         }
     }
 }

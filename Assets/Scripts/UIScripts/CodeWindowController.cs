@@ -153,6 +153,22 @@ SCOPE   : Read-Only
 > <link=""roster_csv""><u><color=#FF8C2B>aetheredu_roster_sync_b04.csv</color></u></link>  [OPEN]";
             SetInfoText(text, switchToInfoTab: true);
         }
+        else if (infoId == "level2_review_downloaded")
+        {
+            string text =
+    @"[TARGET INFO // DAY 1 - RECON]
+---------------------------------------
+ALIAS   : aether-edge-bucket-04
+ENDPOINT: https://edge-s3-04.aetheredu-cloud.net/pub-index/
+IP_ADDR : 198.51.100.42
+CIDR    : 198.51.100.0/24
+SCOPE   : Read-Only
+---------------------------------------
+[LOOT / CLUES]
+> <link=""roster_csv""><u><color=#FF8C2B>aetheredu_roster_sync_b04.csv</color></u></link>  [OPEN]
+> <link=""review_md""><u><color=#64D2FF>edu_insight_pilot_b04_review.md</color></u></link>  [OPEN]";
+            SetInfoText(text, switchToInfoTab: true);
+        }
     }
 
     public void SwitchLeftTab(bool showInfo, bool immediate = false)

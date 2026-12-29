@@ -201,7 +201,7 @@ public static class DHApiLibrary
             }
 
             string payload = arg.String;
-            bool isTargetLoot = payload.Contains("DH_LOOT_ROSTER_OK") || payload.Contains("DH_LOOT_REVIEW_OK");
+            bool isTargetLoot = payload.Contains("DH_LOOT_ROSTER_OK") || payload.Contains("EDU_INSIGHT_PILOT_B04");
             string shortArg = payload.Length > 24 ? payload.Substring(0, 24) + "..." : payload;
 
             if (isTargetLoot)

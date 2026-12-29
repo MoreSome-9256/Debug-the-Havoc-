@@ -373,10 +373,10 @@ zephyr: [code]local delay = dh.ping()
 zephyr: 就可以了
 zephyr: 简单吧？
 xor: 对了，最前面的local是防撞车用的哦！加了它，这个变量就[hl]只在这个代码块里生效[/hl]~
-t0ast：新手养成加local的习惯，不然代码写得更复杂后会出问题
+t0ast: 新手养成加local的习惯，不然代码写得更复杂后会出问题
 xor: [sticker:error_bug]
-l6：行了，第一次写先照猫画虎，敲完点RUN试试
-Z：gogogo试一下！
+l6: 行了，第一次写先照猫画虎，敲完点RUN试试
+zephyr: gogogo试一下！
 ~ start_lua_task("task_01_ping")
 -> END
 
@@ -609,6 +609,7 @@ l6: 所以 for 后面才有两个位置可以接住它们：[hl]_ 和 item[/hl]
 l6: 第一个位置接收序号，第二个位置接收当前项目的内容
 xor[async=0.4]: 不过我们现在只关心文件名，不关心它排第几个
 xor: 所以第一个位置就用下划线占着，表示这个值暂时不用啦(´･ω･`)
+l6: 下划线只是一个约定俗成的名字，你写 i 也行，只是大家习惯用 _ 表示“我不要这个”
 zephyr: 简单来说，这段代码就是：
 zephyr: 挨个拿出 list 里的文件名，叫它 item，然后把它打印出来！
 -> after_explain_for
@@ -653,6 +654,7 @@ xor: 就是在当前这条 item 里，找找有没有出现 [hl]roster[/hl] 这�
 l6: 不要求整个文件名和它一模一样，只要文件名里[hl]包含 roster[/hl] 就算命中
 t0ast: 找到的话，if 条件就成立，接着执行 then 和 end 中间的代码
 t0ast: 没找到就跳过，继续看下一个文件
+l6: 不过这个方法是严格区分大小写的，用的时候需要注意一下
 l6: 还有，别忘了我们是在 for 循环里面加 if
 l6: 所以 [hl]if 和 for 各自都要有一个 end[/hl]，里面的 if 先结束，外面的 for 最后结束
 -> after_explain_task_04
@@ -662,6 +664,7 @@ l6: 没错
 xor: 就是这个意思哦~
 t0ast: 不过string.find() 找的是[hl]有没有包含这串字符[/hl]
 t0ast: 不是要求整个文件名完全一样
+l6: 以及这个方法是严格区分大小写的，用的时候需要注意一下
 -> after_explain_task_04
 
 = after_explain_task_04
@@ -725,7 +728,7 @@ xor: [sticker:error_happy]
 xor: 辛苦{player_name}酱啦！
 xor: 快快快，打开看看里面有什么大瓜！(☆▽☆)
 l6: 点INFO栏高亮的超链接就可以打开了
-~ trigger_event("wait_open_roster_csv")
+~ trigger_event("wait_close_file:roster_csv")
 -> END
 
 === after_open_roster_csv ===
@@ -760,7 +763,7 @@ eli: 。
 eli: 198.51.100.0。
 eli: .99 段才是AetherEdu 的公开基础设施测试池
 eli: .100 是他们部署在合作高中里的租户数据同步节点。
-eli: @Zephrus
+eli: @Zephyrus
 zephyr: 卧槽 # typing:0.5
 zephyr: 卧槽卧槽！！！！ # typing:1.0
 zephyr: 史上最大的烂尾！！ # typing:1.0
@@ -781,7 +784,7 @@ xor: 草生
 xor: [sticker:error_lol]
 eli[async]: 。
 eli: 要不是怕你哪天顺手把咱们基地的路由器也给黑了，我才懒得看这出闹剧。
-xor: 嘴上说着懒得看，结果还是第一时间上线救场了呢E君~ ( •̀ ω •́ )✧
+xor: 嘴上说着懒得看，结果还是第一时间上线救场了呢E酱~ ( •̀ ω •́ )✧
 eli: 闭嘴。 # delay:3.0
 xor: 诶？等等等等！！
 xor: 先别笑Z君了，你们快看表格第5行那个 EDU019_1099 ！！
@@ -850,4 +853,20 @@ eli: 既然刚才那份文件是你拉回来的，这次就交给你了——[hl
 xor: 这次可没有现成模板了哦~不过思路和刚才都是一样的！
 zephyr: 加油{player_name}，靠你了！
 ~ start_lua_task("task_06_day1_final")
+-> END
+
+=== task_06_finished ===
+~ trigger_event("update_info:level2_review_downloaded")
+zephyr: 漂亮，{player_name}！
+xor: 哇啊！{player_name}酱太强了吧！(ﾉ>ω<)ﾉ
+t0ast: [sticker:error_yes]
+l6: 打开看看他们到底在搞什么
+~ trigger_event("wait_close_file:review_md")
+-> END
+
+=== after_open_review_md ===
+t0ast: ……
+l6: ……
+xor: ……
+zephyr: …………我靠。
 -> END

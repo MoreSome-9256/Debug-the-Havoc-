@@ -12425,6 +12425,8 @@ MonoBehaviour:
   btnClose: {fileID: 535884791}
   openDuration: 0.22
   closeDuration: 0.16
+  contentSizeFitter: {fileID: 493297104}
+  viewportRect: {fileID: 311995258}
 --- !u!1 &1782052771
 GameObject:
   m_ObjectHideFlags: 0

@@ -207,9 +207,11 @@ public class InkDialogueDriver : MonoBehaviour
                     codeWindowController.ApplyInfoPreset(infoId);
                 }
             }
-            else if (eventId == "wait_open_roster_csv")
+            else if (eventId.StartsWith("wait_close_file:"))
             {
-                _isWaitingForLuaTask = true; // 暂停对话流，等玩家点开超链接
+                string fileId = eventId.Substring("wait_close_file:".Length).Trim();
+                _waitingFileId = fileId;
+                _isWaitingForLuaTask = true; // 暂停对话流，等玩家关窗口
                 SaveInkSnapshot();
             }
             else
@@ -241,12 +243,8 @@ public class InkDialogueDriver : MonoBehaviour
         _isWaitingForChoice = false;
         OnChoicesCleared?.Invoke();
 
-        _hasTriggeredRosterOpenTimer = false;
-        if (_delayedResumeRoutine != null)
-        {
-            StopCoroutine(_delayedResumeRoutine);
-            _delayedResumeRoutine = null;
-        }
+        _waitingFileId = null; 
+        _completedWaitFiles.Clear();
 
         _story.ChoosePathString(knotName);
         ResumeFlow();
@@ -334,28 +332,35 @@ public class InkDialogueDriver : MonoBehaviour
         _flowCoroutine = StartCoroutine(RunFlowRoutine(initialDelay));
     }
 
-    private bool _hasTriggeredRosterOpenTimer = false;
-    private Coroutine _delayedResumeRoutine;
+    // 当前正在等待玩家“打开并关闭”的文件标识（如 "roster_csv"、"review_md"）
+    private string _waitingFileId = null;
+
+    // 文件关闭后对应的下一段 Ink 节点（也可以做成 Dictionary 集中管理）
+    private readonly Dictionary<string, string> _fileCloseNextKnots = new Dictionary<string, string>
+    {
+        { "roster_csv", "after_open_roster_csv" },
+        { "review_md",  "after_open_review_md" } // 换成你实际的 knot 名
+    };
+
+    // 记录已经触发过继续对话的文件，防止玩家之后重复点开再关闭时再次跳剧情
+    private readonly HashSet<string> _completedWaitFiles = new HashSet<string>();
 
     /// <summary>
-    /// 当玩家点击 INFO 栏里的 CSV 超链接时调用：等待 delaySeconds 秒后自动进入下一段对话
+    /// 当玩家关闭文件预览窗口时调用
     /// </summary>
-    public void NotifyEventWithDelayedResume(string nextKnot, float delaySeconds = 10f)
+    public void NotifyFileClosed(string fileId)
     {
-        Debug.Log($"[InkDriver] 收到延时恢复请求: nextKnot={nextKnot}, delay={delaySeconds}, alreadyTriggered={_hasTriggeredRosterOpenTimer}");
-        if (_hasTriggeredRosterOpenTimer) return; // 防抖：只触发一次
-        _hasTriggeredRosterOpenTimer = true;
+        if (string.IsNullOrEmpty(fileId)) return;
 
-        if (_delayedResumeRoutine != null) StopCoroutine(_delayedResumeRoutine);
-        _delayedResumeRoutine = StartCoroutine(DelayedResumeRoutine(nextKnot, delaySeconds));
-    }
+        // 只有当前确实在等这个文件，且之前没触发过时，才恢复对话
+        if (_waitingFileId == fileId && !_completedWaitFiles.Contains(fileId))
+        {
+            _completedWaitFiles.Add(fileId);
+            _waitingFileId = null;
 
-    private IEnumerator DelayedResumeRoutine(string nextKnot, float delaySeconds)
-    {
-        yield return new WaitForSeconds(delaySeconds);
-        Debug.Log($"[InkDriver] 10秒倒计时结束，准备跳转到: {nextKnot}");
-        _delayedResumeRoutine = null;
-        CompleteLuaTask(nextKnot);
+            string nextKnot = _fileCloseNextKnots.TryGetValue(fileId, out var knot) ? knot : null;
+            CompleteLuaTask(nextKnot);
+        }
     }
 
     private string _lastPrivateSpeaker = "";
