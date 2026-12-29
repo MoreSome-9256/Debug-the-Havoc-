@@ -565,7 +565,7 @@ l6: 这是企业文化（大嘘
 
 = level2_start
 zephyr: ok那么先看一眼[hl]代码窗口左侧的INFO任务栏[/hl]
-~ trigger_event("update_info:level2_target")
+~ trigger_event("update_info:level2:target")
 zephyr: 我已经把目标地址贴进去了
 
 * [是这个“aetheredu-cloud.net”？]
@@ -592,7 +592,7 @@ zephyr: 像刚才的delay一样，先用一个变量把它接住！
 xor[async=0.4]: 不过呢~ 这次返回的可不是单个数字，而是一整份清单哦(๑•̀ㅂ•́)و✧
 xor: 所以这次就要请出 Lua 的[hl]for 循环[/hl]啦！
 l6: 模板我直接写给你了，照着抄或者改改都行：
-l6: [code]local list = dh.fetch_index()<br>for _, item in ipairs(list) do<br>    print(item)<br>end
+l6: [code]local list = dh.fetch_index()<br>for _, item in ipairs(list) do<br>[tab]print(item)<br>end
 
 * [这行 for _, item in ipairs(list) do 是什么意思？]
     -> explain_for
@@ -641,7 +641,7 @@ t0ast: 留意一下文件名里带 [hl]roster[/hl] 的条目，那里面才可�
 xor[async=0.4]: 14 个文件靠肉眼扫虽然也行，但用代码挑出来才帅嘛！( •̀ ω •́ )✧
 l6: 接下来要用到 [hl]if[/hl] 条件判断，再配一个 [hl]string.find()[/hl]
 l6: 在刚才的 for 循环里面，把 print(item) 改成这样：
-l6: if string.find(item, "roster") then<br>    print("找到了: " .. item)<br>end
+l6: [code]if string.find(item, "roster") then<br>[tab]print("找到了: " .. item)<br>end
 
 * [if string.find(item, "roster") ？]
     -> explain_string_find
@@ -706,7 +706,7 @@ xor: 怎么样怎么样，有吗？
     -> after_find_roster
 
 = after_find_roster
-~ trigger_event("update_info:level2_found_roster")
+~ trigger_event("update_info:level2:loot_header,roster_pending")
 xor: 好耶！
 xor: [sticker:error_happy]
 t0ast: 行了，别光打印在自己控制台里了，把它拖回频道来让我看一眼
@@ -722,7 +722,7 @@ t0ast: 老规矩，只拉我们要的那一个，别顺手把别的垃圾全拖�
 -> END
 
 === task_05_success ===
-~ trigger_event("update_info:level2_roster_downloaded")
+~ trigger_event("update_info:level2:roster_open")
 zephyr: 漂亮！到手了
 xor: [sticker:error_happy]
 xor: 辛苦{player_name}酱啦！
@@ -850,13 +850,14 @@ zephyr: 那我赌还有别的跟这个项目有关的文档或配置
 zephyr: 有感觉吗
 eli: 别光盯着 CSV 了，{player_name}。
 eli: 既然刚才那份文件是你拉回来的，这次就交给你了——[hl]自己去目录里把和 `EDU_INSIGHT_PILOT_B04` 相关的内部文档翻出来，传回频道[/hl]
+~ trigger_event("update_info:level2:clue_job_id")
 xor: 这次可没有现成模板了哦~不过思路和刚才都是一样的！
 zephyr: 加油{player_name}，靠你了！
 ~ start_lua_task("task_06_day1_final")
 -> END
 
 === task_06_finished ===
-~ trigger_event("update_info:level2_review_downloaded")
+~ trigger_event("update_info:level2:review_open")
 zephyr: 漂亮，{player_name}！
 xor: 哇啊！{player_name}酱太强了吧！(ﾉ>ω<)ﾉ
 t0ast: [sticker:error_yes]
@@ -867,6 +868,40 @@ l6: 打开看看他们到底在搞什么
 === after_open_review_md ===
 t0ast: ……
 l6: ……
-xor: ……
-zephyr: …………我靠。
+xor[async]: ……
+zephyr[async]: …………我靠。
+l6: 第2节……“若前置显式授权告知，预计将导致42%至55%的样本退出”
+l6: 所以他们干脆不弹窗、不告知，拿一份校级总协议把所有学生和老师全蒙在鼓里？
+t0ast: 还有第3节。他们自己都标注了有14.2% 的误判率
+t0ast: 明知道是错的，产品侧还建议保留并加大权重，拿去跟学生平时分和老师绩效挂钩
+xp: ……
+xp: 原来那个0.34的 LOW_ENGAGE，不是因为机器坏了……
+xp: 是他们根本不在乎是不是误判
+xor[async=0.3]: 呜哇……我真的有点生气了(；´д｀)ゞ
+xor: [sticker:error_anger]
+xor: 什么叫“不启用 AI 模块就把基础检索降级为手动模式”啊！这不是拿学校的正常教学当人质吗？！
+zephyr: 妈的，真给我看恶心了
+zephyr: 把这两份文件直接打包甩公网上得了
+zephyr: 我倒要看看明天早上 AetherCorp 的公关还怎么洗！
+t0ast: 冷静点，Zephyr
+t0ast: 现在放出去，你猜他们公关会怎么说？
+t0ast: “这只是单个灰度试点节点的过期评估草稿，尚未正式实装。”
+t0ast: 连带着XP的学校都被他们顺手摘出去甩锅
+eli: ……难得跟t0ast意见一致。
+eli: 一份 EDU-019 的试点报告，分量还不够砸穿他们的股价和通稿
+eli: 而且你们看最后那个指标——AI_RETENTION_RATE: 81.4%
+eli: 这已经是一套跑顺的商业闭环了。
+zephyr[async]: 靠
+l6: 所以我们不能只盯着这一所高中
+l6: 得查清楚：他们到底在多少所学校部署了这套东西？那些“不装 AI 就降级”的权限锁，是不是已经写进主干版本了？
+zephyr: onp，真歪打正着摸到大的了啊
+xp: ……谢谢你们
+xp: 刚才看到自己被标低分的时候还觉得挺丢人的，现在想想……有点庆幸是你们先发现了它QAQ
+xor: XP酱别怕！咱们 DH 可是专门治这种装模作样的破公司的！( •̀ ω •́ )✧
+eli: 行了，时间不早了，今天先到这儿
+eli: {player_name}——第一天能自己把那份文档翻出来，干得还算像样
+zephyr: 哟，少爷难得夸人啊！
+eli: 少啰嗦。主干节点那边我晚点再顺手摸一下，你们先歇着，有发现我再叫人
+t0ast: 嗯，有新发现随时丢频道里。{player_name}辛苦了，先歇会儿吧
+xor[async=0.4]: 好耶！忙完这一波，总算能喘口气啦～(☆▽☆)
 -> END

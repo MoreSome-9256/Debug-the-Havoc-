@@ -204,7 +204,7 @@ public class InkDialogueDriver : MonoBehaviour
                 string infoId = eventId.Substring("update_info:".Length).Trim();
                 if (codeWindowController != null)
                 {
-                    codeWindowController.ApplyInfoPreset(infoId);
+                    InfoPanelManager.Instance.ApplyEvent(infoId);
                 }
             }
             else if (eventId.StartsWith("wait_close_file:"))

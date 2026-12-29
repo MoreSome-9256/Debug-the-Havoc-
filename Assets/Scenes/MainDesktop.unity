@@ -6844,7 +6844,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   forceFreshStartInEditor: 1
-  debugStartKnot: after_open_roster_csv
+  debugStartKnot: start_task_03_intro
   inkStoryFile: {fileID: 6231892579173505729, guid: 362ad564a3602074baf7353cc2826116, type: 3}
   dialogueI18nCsv: {fileID: 0}
   chatFeed: {fileID: 982257888}
@@ -17287,6 +17287,7 @@ GameObject:
   - component: {fileID: 2516595227176112311}
   - component: {fileID: 3042201528553112560}
   - component: {fileID: 3042201528553112561}
+  - component: {fileID: 3042201528553112562}
   m_Layer: 5
   m_Name: Right_WorkArea
   m_TagString: Untagged
@@ -17329,6 +17330,20 @@ MonoBehaviour:
   clearHistoryButton: {fileID: 0}
   codeInputField: {fileID: 4189453690409455309}
   highlighter: {fileID: 7153260117313763684}
+--- !u!114 &3042201528553112562
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3042201528553112559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64070d60bd0743a49904c7658fb5bcd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inputField: {fileID: 4189453690409455309}
+  indentUnit: '    '
 --- !u!222 &3053689185709617629
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -21388,6 +21403,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4468937243327934113}
   - component: {fileID: 6824271802727705046}
+  - component: {fileID: 6824271802727705047}
   m_Layer: 5
   m_Name: Left_SidePanel
   m_TagString: Untagged
@@ -21446,6 +21462,19 @@ MonoBehaviour:
     descEn: Uploads downloaded file content to the DH terminal for verification.
     exampleCode: dh.upload_loot(data)
     unlockedByDefault: 0
+--- !u!114 &6824271802727705047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6824271802727705045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f15d0ccf06b567740b70ddea28ed439d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  codeWindow: {fileID: 726459882757605169}
 --- !u!114 &6832342238690422113
 MonoBehaviour:
   m_ObjectHideFlags: 0

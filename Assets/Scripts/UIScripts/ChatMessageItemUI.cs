@@ -339,7 +339,7 @@ public class ChatMessageItemUI : MonoBehaviour
         if (codeBlockRoot != null) codeBlockRoot.SetActive(true);
 
         // 把 Ink 里写的字面量 "\n" 还原成真正的换行符
-        string formattedCode = codeContent.Replace("<br>", "\n").Replace("\\n", "\n");
+        string formattedCode = codeContent.Replace("<br>", "\n").Replace("\\n", "\n").Replace("[tab]", "    ");
 
         _rawCodeContent = formattedCode;
         if (txtCode != null)
