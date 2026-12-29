@@ -14,6 +14,8 @@ public class LuaEditorEnhancer : MonoBehaviour
     [SerializeField] private TMP_InputField inputField;
     [SerializeField] private string indentUnit = "    "; // 4 个标准空格
 
+    [SerializeField] private DHAutocompleteController autocomplete;
+
     // 上一行末尾出现这些关键词时，回车后自动增加一级缩进
     private static readonly Regex IndentTriggerRegex = new Regex(
         @"(\bdo\b|\bthen\b|\belse\b|\brepeat\b|\bfunction\s*\([^)]*\)|\bfunction\s+[a-zA-Z_][\w\.:]*\s*\([^)]*\))\s*(--.*)?$",
@@ -101,6 +103,9 @@ public class LuaEditorEnhancer : MonoBehaviour
         // 1. 拦截 Tab 键，直接插入 4 个空格
         if (Input.GetKeyDown(KeyCode.Tab))
         {
+            if (autocomplete != null && autocomplete.TryConsumeTab())
+                return; // 补全弹窗开着时，Tab 用于补全，不再插入 4 个空格
+
             InsertAtCaret(indentUnit);
         }
 
