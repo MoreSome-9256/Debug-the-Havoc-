@@ -7061,6 +7061,9 @@ MonoBehaviour:
   messageItemPrefab: {fileID: 5061039306199771719, guid: 337d720d800a9f64e9db1b88dac9ed83, type: 3}
   typingIndicatorUI: {fileID: 85530134}
   groupMessageThresholdSeconds: 180
+  bufferCount: 12
+  estimatedItemHeight: 120
+  itemSpacing: 40
 --- !u!114 &982257889
 MonoBehaviour:
   m_ObjectHideFlags: 0

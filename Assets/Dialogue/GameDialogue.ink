@@ -13,16 +13,18 @@ zephyr[async]: 神速啊朋友，4x4刚把新改的路由节点搭好你就连�
 xor[async]: 哦哦哦居然来新人了吗？！( •̀ ω •́ )✧
 xor: [sticker:error_happy]
 l6: ……他这次找的外包测试员连个正经 ID 都没设？直接顶着默认访客号就进来了？
-zephyr: 大神都这样，返璞归真懂不懂！
-zephyr: 别理他，那家伙写他那个意识流独立游戏写魔怔了，看谁都像 NPC
-zephyr: 我是Zephyr，这摊子的主理人
+zephyr: 大神都这样，低调懂不懂！
+zephyr: 这叫返璞归真（确信）
+l6: ……你能不能别给人家乱立人设
+zephyr: 别理他，那家伙写他那个意识流独立游戏写魔怔了，看谁都像NPC
+zephyr: 我是Zephyr，这个群的主理人
 l6: 主理人还在追我（
 xor: 我是^v^！你可以叫我异或酱(*°▽°*)
 zephyr: 4x4应该跟你说过报酬了吧？虽然是按单结，但只要活漂亮，我们绝不亏待，加密货币秒到账！
 
 * [等等，你们是不是认错人了？我不认识4x4啊]
     zephyr: 懂懂懂，保密协议嘛！
-    zephyr: 装作“不小心路过的普通网友”是基本职业素养，4x4 调教得真好
+    zephyr: 装作“不小心路过的普通网友”是基本职业素养，4x4调教得真好
     zephyr: 不过放心，这里都是自己人，不用再演辣
     -> intro_gate_check
 
@@ -34,7 +36,7 @@ zephyr: 4x4应该跟你说过报酬了吧？虽然是按单结，但只要活漂
 
 = intro_gate_check
 l6: 喂。。。你们看新人进来的网关日志——from: dh.real/puzzle_stage3_fallback
-l6: 这根本不是 4x4 给外包测试员开的专用直连端口啊，这是咱们去年顺手塞在解谜网站底下的那个废弃访客通道！
+l6: 这根本不是4x4给外包测试员开的专用直连端口啊，这是咱们去年顺手塞在解谜网站底下的那个废弃访客通道！
 zephyr: ……
 zephyr: 蛤？
 xor: 哇哦，居然真有人把那个无人问津的像素猫谜题给解完了？好厉害！(ﾉ>ω<)ﾉ
@@ -62,8 +64,8 @@ zephyr: ……简单来说，你现在看到的是一个不太方便公开介绍
     -> intro_recruited
 
 * [别踢我啊！我好不容易才解开那三道谜题进来的，你们刚才说的外援活儿我不能接吗？]
-    l6: 你心真大，这可不是在 Steam 上玩模拟黑客游戏，搞不好是要吃局子饭的
-    xor: 哎呀 L6 你别老把气氛搞得这么严肃嘛（笑
+    l6: 你心真大，这可不是在Steam上玩模拟黑客游戏，搞不好是要吃局子饭的
+    xor: 哎呀L6你别老把气氛搞得这么严肃嘛（笑
     xor: 人家连 dh.real 的三道锁都能解开，脑子肯定比某位写代码写到秃头的独立游戏制作人好使多啦~
     l6: 你说谁秃头呢？！
     -> intro_recruited
@@ -71,7 +73,7 @@ zephyr: ……简单来说，你现在看到的是一个不太方便公开介绍
 = intro_recruited
 zephyr: 等等
 zephyr: L6先别急着踢人！
-zephyr: 这几天大家都挺忙，你看，你得赶游戏发售的ddl，t0ast 在盯主线路防追踪，Eli被Marcus叫走了，Nyx在出外勤
+zephyr: 这几天大家都挺忙，你看，你得赶游戏发售的ddl，t0ast在盯主线路防追踪，Eli被Marcus叫走了，Nyx在出外勤
 zephyr: 原本就忙不过来啊。不如
 l6: 就算缺人手，也不能让完全没接触过咱们系统的路人顶上吧？万一ta连lua都不会写呢？
 xor: 不会写可以教嘛www这次外援的活原本也不复杂，我包教包会的哦٩(ˊᗜˋ)و✧
@@ -138,8 +140,8 @@ l6: 嗯，已经同步更新节点白名单了，{player_name}。
 // --- ②-A 角色昵称撞车提醒 ---
 === warn_alias_zephyr ===
 zephyr: 等等……"{player_name}"？
-zephyr: 伙计，大伙平时在群里都直接叫我 Zephyr 或者 Z 的，你顶着这个名字很容易把频道消息看串行。
-xor[async=0.5]: 确实欸！两个 Zephyr 同时刷屏的话我的 CPU 要烧干了！建议换一个啦(´⊙ω⊙`)
+zephyr: 伙计，大伙平时在群里都直接叫我Zephyr或者Z的，你顶着这个名字很容易把频道消息看串行。
+xor[async=0.5]: 确实欸！两个Zephyr 同时刷屏的话我的CPU要烧干了！建议换一个啦(´⊙ω⊙`)
 -> ask_reopen_profile_modal
 
 === warn_alias_l6 ===
@@ -186,7 +188,7 @@ xor: 好像撞名了哦(´･ω･`)要不要换一个名字呢？
 // --- ②-B 彩蛋名称触发（以 error 和 Marcus Vane 为例） ---
 === easter_egg_error ===
 zephyr: ……噗。你认真的吗？
-l6[async=0.4]: 我们的猫就叫 error，你要是叫这个，待会它踩键盘乱发乱码的时候大伙会以为是你在发癫。
+l6[async=0.4]: 我们的猫就叫error，你要是叫这个，待会它踩键盘乱发乱码的时候大伙会以为是你在发癫。
 xor[async=0.8]: 喵？（=・ω・=）
 -> ask_reopen_profile_modal
 
@@ -194,7 +196,7 @@ xor[async=0.8]: 喵？（=・ω・=）
 zephyr: [sticker:error_lol]
 xor: 哇哦，这个真名一出来空气都变贵了呢(☆▽☆)
 zephyr[async=0.3]: 好家伙，你这消息挺灵通啊，连咱们某位大金主的户籍全名都摸出来了？
-l6: 呃……群里有人的真名叫这个。。。我们平时一般只叫他 Eli 的，突然看见全名还有点不习惯。
+l6: 呃……群里有人的真名叫这个。。。我们平时一般只叫他Eli的，突然看见全名还有点不习惯。
 xor: 虽然他本人也不太在意这个，但总感觉怪怪的，还是换一个吧~ (´･ω･`)
 -> ask_reopen_profile_modal
 
@@ -202,8 +204,8 @@ xor: 虽然他本人也不太在意这个，但总感觉怪怪的，还是换一
 zephyr[async]: ……？
 l6[async]: …………？
 xor[async]: ……………………？
-zephyr: 谁？！谁把 VaneTech 那个控制狂老登的大名挂到咱们内部频道里了？！
-l6: 吓我一跳，我还以为 Eli 他家那位亲自顺着网线来查岗了……
+zephyr: 谁？！谁把VaneTech那个控制狂老登的大名挂到咱们内部频道里了？！
+l6: 吓我一跳，我还以为Eli他家那位亲自顺着网线来查岗了……
 xor[async=0.5]: 哇哦，新人一上来就玩这么刺激的cosplay吗？但是顶着大反派的名字在基地里晃悠，小心路过的时候被某人套麻袋哦~ ( •̀ ω •́ )✧
 zephyr: 这名字太晦气了，我求你换一个
 -> ask_reopen_profile_modal
@@ -224,7 +226,7 @@ l6: 五星级快捷酒店这一块（
 zephyr: 问题不大！你Z哥的文化造纸不会输
 l6: [sticker:error_no]
 xor: 先来熟悉一下咱们的工具环境吧~
-zephyr: 对对对，你看到[hl]聊天窗口右下的Start[/hl]了吗？绿色的那个
+zephyr: 对对对，你看到[hl]聊天窗口右下的 Start [/hl]了吗？绿色的那个
 zephyr: 点那个就打开[hl]代码编辑窗口[/hl]了
 zephyr: 炫酷吧？
 xor: [sticker:error_happy]
@@ -234,7 +236,7 @@ xor: [sticker:error_happy]
 
 = after_see_window
 xor: 代码编辑器的窗口可能有点多哦，不过没关系，等正式用的时候很快就知道各自的功能啦(๑>ᴗ<๑)
-l6[async=0.5]: 这是我们的内置Lua沙盒
+l6[async=0.5]: 这是我们的内置 Lua 沙盒
 zephyr: 哦对了，你先前听说过lua吗？
 
 * [听说过一点，好像很多游戏 Mod 都是拿它写的？]
@@ -245,7 +247,7 @@ zephyr: 哦对了，你先前听说过lua吗？
     zephyr[async]: @LennoSix 以撒领域大神
     l6: 咳咳把话题扯回来，我是说咱们这个沙盒的用法和写游戏mod差不多
     xor: 没错，都是调用现成的函数(≧∇≦)/
-    zephyr: {player_name}很上道嘛！我就说能解开dh.real三道锁的人绝对是块好料！
+    zephyr: {player_name}很上道嘛！我就说能解开 dh.real 三道锁的人绝对是块好料！
     zephyr: 等这单干完了我带你去买虚拟币，直接飞起！
     -> intro_toast_arrives
 
@@ -253,8 +255,9 @@ zephyr: 哦对了，你先前听说过lua吗？
     zephyr: 哈哈哈并不是！要真是黑客专用语言，那全世界的游戏玩家有一半都得成通缉犯了
     l6: ……其实这玩意儿在游戏圈比在黑客圈出名多了
     xor[async=0.4]: “lua”在葡萄牙语里是“月亮”的意思哦(*´∀`*)
-    xor: 它是一种超级轻量、语法像英语句子一样简单的脚本语言~
-    xor: 平时经常被塞进各种游戏里做 Mod 或者写剧情逻辑，比如 Roblox 的 Luau、魔兽世界插件，还有以撒的结合的Mod( •̀ ω •́ )✧
+    xor: 简单说就是一种很轻量的脚本语言啦~
+    xor: 语法也不复杂，比起从头造一套东西，直接拿它调用现成工具方便多了！
+    xor: 很多游戏都拿它写mod和各种小功能哦，比如以撒的结合什么的
     l6: 对对，你玩过吗？我建议你去看看以撒的api，特别好的逻辑
     xor: 哦哟哦哟L6来劲了(๑•̀ω•́)
     zephyr[async]: @LennoSix 以撒领域大神
@@ -268,7 +271,7 @@ t0ast: 谁这个点在频道里刷屏，吵得我耳机里全是提示音
 zephyr: 哟，大姐头巡视领地来了！
 t0ast: 这个叫{player_name}的是谁？
 t0ast: 算了我自己去翻聊天记录
-l6: 说来话长……总之 4x4 找的人放了鸽子，这位是自己解开外围谜题撞进来的纯路人
+l6: 说来话长……总之4x4找的人放了鸽子，这位是自己解开外围谜题撞进来的纯路人
 t0ast: 你们疯了吧让路人接手任务？
 l6: 虽然但是……感觉这次咱要做的事也不复杂吧？
 l6: 而且原本就缺人手……
@@ -305,8 +308,12 @@ t0ast: 还能为什么，因为某个写独立游戏写魔怔的家伙嫌重新�
 l6: 喂。。。
 l6: 我为了处理状态隔离和异常回滚折腾了两个晚上
 zephyr: 知道知道，你的宝贝代码
-l6: 上次是谁把测试环境搞崩了？
-zephyr: ……我们能不能跳过这段历史？
+t0ast[async]: 谁叫你自己非要熬到凌晨四点还不睡的，咖啡当水喝
+l6[id=l6_stayup_slip]: 你昨天不也陪我熬夜了吗
+~ recall("id=l6_stayup_slip")
+l6: 我是说你也熬到两点
+zephyr: 哟哟哟，还“陪我”~
+t0ast: @Zephyrus 闭嘴，不然先拧你的
 xor: 如果要从地球人的视角解释的话~
 xor: lua体积小，速度快，传参也很自由(=｀ω´=)
 zephyr: 最关键的是——它轻量无依赖、嵌入式移植性拉满，连我喝醉了都能闭着眼睛写通回调！
@@ -337,12 +344,14 @@ l6: 用的时候记得[hl]加dh.的前缀[/hl]
     -> lua_lesson_01_intro_ping
 
 = lua_lesson_01_intro_ping
-xor: 好哦！首先是[hl]ping()[/hl]方法，这个是用来[hl]测试节点连接延迟[/hl]的(*´∀`*)
+xor: 好哦！首先是[hl] ping() [/hl]方法，这个是用来[hl]测试节点连接延迟[/hl]的(*´∀`*)
 l6: 打过在线游戏就会知道，延迟肯定是越低越好
 l6: 过高的延迟会极大影响体验，甚至让连接直接断开
-l6: 不过这里测的是RTT，不是你电脑自带的ICMP ping
-t0ast: 简单来说，就是从我们发出请求，到收到响应之间经过的时间
-t0ast: 这个方法会返回当前延迟的数值，让你判断连接质量
+l6: 不过这里测的是 RTT，不是你电脑自带的 ICMP ping
+t0ast: 简单说，就是你发出请求到收到回复，中间花了多久
+t0ast: 这个数值就是 RTT
+t0ast: ping()会返回当前延迟的数值，让你判断连接质量
+t0ast: 数字越低，连接越快
 
 * [什么叫“返回”？]
     t0ast: @Zephyrus
@@ -360,20 +369,22 @@ t0ast: 这个方法会返回当前延迟的数值，让你判断连接质量
 xor: 不过呢，返回的当前延迟数值就像我的心意一样，必须被好好接收到才能生效哦( ु´•͈ᴗ•͈)◞♡
 zephyr: 所以我们需要一个容器去[hl]接收数值[/hl]！
 zephyr: 容器的名字可以随便取
-t0ast: 实际上[hl]只能包含字母数字下划线，并且数字不能打头[/hl]哈
-l6: 我建议你起一个能让人一眼看懂的变量名啊
+l6: 也不是随便起
+l6: 实际上[hl]只能包含字母数字下划线，并且数字不能打头[/hl]哈
+zephyr: ……你怎么什么都要补充一句
+l6[async]: 我建议起一个能让人一眼看懂的变量名啊
 l6: 不要像某些人一样用“z_is_handsome”或者“qwq”@Zephyrus @^v^
 zephyr: 你懂什么
 xor[async]: 这是艺术~
 l6: 。。。
 zephyr: 那就管这个用来接收延迟的容器叫[hl]“delay”[/hl]吧
 zephyr: [sticker:error_yes]
-zephyr: 所以想接收ping()的返回值的话，用
+zephyr: 所以想接收 ping() 的返回值的话，用
 zephyr: [code]local delay = dh.ping()
 zephyr: 就可以了
 zephyr: 简单吧？
-xor: 对了，最前面的local是防撞车用的哦！加了它，这个变量就[hl]只在这个代码块里生效[/hl]~
-t0ast: 新手养成加local的习惯，不然代码写得更复杂后会出问题
+xor: 对了，最前面的 local 是防撞车用的哦！加了它，这个变量就[hl]只在当前作用域内有效[/hl]~
+t0ast: 新手养成加 local 的习惯，不然代码写得更复杂后会出问题
 xor: [sticker:error_bug]
 l6: 行了，第一次写先照猫画虎，敲完点RUN试试
 zephyr: gogogo试一下！
@@ -382,9 +393,9 @@ zephyr: gogogo试一下！
 
 === lua_lesson_02_banner ===
 zephyr: 漂亮！延迟正常，节点通畅！
-xor: 耶！恭喜 {player_name} 酱正式拿到第一个返回值~ (ﾉ>ω<)ﾉ
+xor: 耶！恭喜{player_name}酱正式拿到第一个返回值~ (ﾉ>ω<)ﾉ
 t0ast: 行了，别光顾着在自己终端里自嗨。既然能读到数据，顺手再测一下“写入”权限
-t0ast: 下一个函数叫[hl]dh.write_banner()[/hl]，就在工具手册dh.ping()下面
+t0ast: 下一个函数叫[hl] dh.write_banner() [/hl]，就在工具手册 dh.ping() 下面
 
 * [这个功能的意思是往测试面板上留字吗？]
     -> lua_lesson_02_banner_explain
@@ -396,16 +407,16 @@ zephyr: 等以后真有已授权或者已经拿到写权限的测试页，也是
 zephyr: 帅不帅
 zephyr: [sticker:error_explode]
 l6: [sticker:error_speechless]
-t0ast: 跟刚才空着括号的dh.ping()不一样，这次你得[hl]在括号里也加内容[/hl]
+t0ast: 跟刚才空着括号的 dh.ping() 不一样，这次你得[hl]在括号里也加内容[/hl]
 t0ast: 括号里放的就是你要写在面板上的东西
 l6: 这叫[hl]“传参数”[/hl]
 l6: 注意啊，想让电脑把一句话当成纯文字而不是变量名，必须[hl]用英文半角的双引号把它包起来[/hl]
 l6: 像这样：
 l6: [code]dh.write_banner("Hello from DH!")
-xor: 对了！如果你想把刚才测出来的delay也一块儿写上去装个酷的话，[hl]Lua里可以用两个点..把文字和变量拼起来[/hl]哦！( •̀ ω •́ )✧
+xor: 对了！如果你想把刚才测出来的 delay 也一块儿写上去装个酷的话，[hl]Lua里可以用两个点 .. 把文字和变量拼起来[/hl]哦！( •̀ ω •́ )✧
 zephyr: 对对对，比如这样：
 zephyr: [code]dh.write_banner("Ping: " .. delay .. "ms")
-l6: 这里的[hl]delay不能加引号[/hl]哈
+l6: 这里的[hl] delay 不能加引号[/hl]哈
 l6: 不然显示出来的就是“delay”这个词，而不是得到的测试数据了
 t0ast: 嘛，规则就是这样。随便写句什么测试一下吧
 ~ start_lua_task("task_02_banner")
@@ -439,13 +450,14 @@ zephyr: 我们的目标，是AetherCorp旗下刚收购的那个智慧校园子�
     -> mission_aethercorp_detail
 
 = mission_aethercorp_detail
-xor: 是一个天天发通稿吹自己“AI 赋能未来”，背地里全网疯抢数据的科技巨头(¬_¬)
+xor: 是一个天天发通稿吹自己“AI赋能未来”，背地里全网疯抢数据的科技巨头(¬_¬)
 zephyr: 狗屁科技巨头
 zephyr: 你们前几天刷到那个瓜没？
 t0ast: 嗯，他们搞的那个智慧校园试点泄露了学生隐私
-xor[async]: 对对对！我前两天也在社交平台刷到了，好像流出了几张课堂监控截图，还有考勤和迟到记录什么的(´･ω･`)
-l6: 官方当时光速发了声明，咬死说是“个别学校配置失误，仅供教学辅助”就把热度压下去了
-zephyr: 鬼才信
+xor[async]: 对对对！我前两天也刷到了，好像流出了几张课堂监控截图，还有考勤和迟到记录什么的(´･ω･`)
+l6: 他们当时不是说是个别学校配置失误吗
+l6: 这解释谁信啊
+zephyr[async]: 鬼才信
 t0ast: 既然他们一口咬定是“配置失误”，我们就顺手查查他们的公开存储桶和目录索引
 t0ast: 看看里面到底还暴露了什么鬼东西
 l6: 不过今晚只是第一阶段：外围侦察与数据筛选
@@ -474,7 +486,11 @@ zephyr: 我们看任何资本家都不顺眼
 xor: @Zephyrus 也包括VaneTech吗（笑
 zephyr: 如果不是Eli能一直薅他们的羊毛我们早就对VaneTech和老登重拳出击了好吗
 zephyr: 我们是要做一番大事业的
-l6: 少吹吧你
+l6: [sticker:error_speechless]
+l6: 你上周也是这么说的
+zephyr: 上周那是战略调整
+t0ast: 上周你亏了钱
+zephyr: 。。。
 t0ast: @{player_name} 你别听他装高尚了，这家伙纯纯乐子人来的
 t0ast: 选中AetherCorp只是因为他们有可疑的，值得深挖的点，仅此而已
 xor: 至于“为什么当黑客”，这个问题就相当深奥啦(๑•̀ω•́)
@@ -564,7 +580,7 @@ l6: 这是企业文化（大嘘
 -> level2_start
 
 = level2_start
-zephyr: ok那么先看一眼[hl]代码窗口左侧的INFO任务栏[/hl]
+zephyr: ok那么先看一眼[hl]代码窗口左侧的 INFO 任务栏[/hl]
 ~ trigger_event("update_info:level2:target")
 zephyr: 我已经把目标地址贴进去了
 
@@ -576,8 +592,8 @@ zephyr: 对头
 ~ trigger_event("unlock_tool:dh.fetch_index")
 ~ trigger_event("unlock_tool:dh.download")
 ~ trigger_event("unlock_tool:dh.upload_loot")
-l6: 提醒一句，TOOLS手册也更新了
-l6: 给你解锁了三个新函数：[hl]dh.fetch_index()、dh.download()和 dh.upload_loot()[/hl]
+l6: 提醒一句，TOOLS 手册也更新了
+l6: 给你解锁了三个新函数：[hl]dh.fetch_index()、dh.download() 和 dh.upload_loot()[/hl]
 
 * [才第二关就这么刺激吗？]
     -> explain_level2_in_detail
@@ -588,9 +604,9 @@ l6: 先说 [hl]dh.fetch_index()[/hl]
 l6: 调用它，就能获取[hl]目标公开的文件目录[/hl]
 l6: 它会[hl]把里面的文件名和路径整理成一份清单[/hl]，再交给你
 zephyr: [code]local list = dh.fetch_index()
-zephyr: 像刚才的delay一样，先用一个变量把它接住！
+zephyr: 像刚才的 delay 一样，先用一个变量把它接住！
 xor[async=0.4]: 不过呢~ 这次返回的可不是单个数字，而是一整份清单哦(๑•̀ㅂ•́)و✧
-xor: 所以这次就要请出 Lua 的[hl]for 循环[/hl]啦！
+xor: 所以这次就要请出 Lua 的[hl] for 循环[/hl]啦！
 l6: 模板我直接写给你了，照着抄或者改改都行：
 l6: [code]local list = dh.fetch_index()<br>for _, item in ipairs(list) do<br>[tab]print(item)<br>end
 
@@ -601,13 +617,12 @@ l6: [code]local list = dh.fetch_index()<br>for _, item in ipairs(list) do<br>[ta
     -> understand_for
 
 = explain_for
-t0ast: 翻译成人话就是:
-t0ast: 从"list"里把东西一个一个拿出来，每次拿到一个，就叫它 item
-xor: 这里的 [hl]ipairs(list)[/hl] 就是在告诉 Lua：按顺序把 list 里的项目过一遍！
-xor: 每拿出一个项目，它还会顺便告诉你这是第几个( •̀ ω •́ )✧
-l6: 所以 for 后面才有两个位置可以接住它们：[hl]_ 和 item[/hl]
-l6: 第一个位置接收序号，第二个位置接收当前项目的内容
-xor[async=0.4]: 不过我们现在只关心文件名，不关心它排第几个
+t0ast: 简单说，就是把 list 里的东西挨个拿出来
+xor: 一个一个拿！每拿一个，就执行一次下面的代码～
+t0ast[async=0.4]: 前面的 _ 和后面的 item 分别接收序号和当前项目
+zephyr: 翻译一下：别管排第几个，把文件名一个个拿出来就行
+l6: ……你这个翻译倒也没错
+xor: 不过我们现在只关心文件名，不关心它排第几个
 xor: 所以第一个位置就用下划线占着，表示这个值暂时不用啦(´･ω･`)
 l6: 下划线只是一个约定俗成的名字，你写 i 也行，只是大家习惯用 _ 表示“我不要这个”
 zephyr: 简单来说，这段代码就是：
@@ -619,7 +634,7 @@ zephyr: 就是这个意思！
 -> after_explain_for
 
 = after_explain_for
-xor: for循环就是这样啦~
+xor: for 循环就是这样啦~
 xor: 每拿到一个新项目，就会把 do 和 end 之间的代码执行一遍！
 t0ast: 等 list 里的项目全部处理完，它就会自己停下来
 xor: 所以列表有多少项，这里的 print(item) 就会执行多少次！
@@ -646,7 +661,7 @@ l6: [code]if string.find(item, "roster") then<br>[tab]print("找到了: " .. ite
 * [if string.find(item, "roster") ？]
     -> explain_string_find
 
-* [用if来筛选出我们需要的roster文件，对吧]
+* [用 if 来筛选出我们需要的 roster 文件，对吧]
     -> understand_if
 
 = explain_string_find
@@ -744,7 +759,7 @@ zephyr: classroom_id
 zephyr: “疑似趴桌/未注视讲台”
 zephyr: 这他妈都是啥啊
 xor[async]: 马萨卡？
-l6[async]: AetherEdu 的边缘测试桶里还存着高中的考勤表？
+l6[async]: AetherEdu的边缘测试桶里还存着高中的考勤表？
 t0ast: 我怎么觉得不是测试桶里存着高中表
 t0ast: 而是就他妈的把高中教务同步文件拖回来了？！
 
@@ -761,7 +776,7 @@ t0ast: 而是就他妈的把高中教务同步文件拖回来了？！
 system: Elias 上线
 eli: 。
 eli: 198.51.100.0。
-eli: .99 段才是AetherEdu 的公开基础设施测试池
+eli: .99 段才是AetherEdu的公开基础设施测试池
 eli: .100 是他们部署在合作高中里的租户数据同步节点。
 eli: @Zephyrus
 zephyr: 卧槽 # typing:0.5
@@ -775,10 +790,13 @@ eli: 闹了半天，又是“全员就位”又是三层跳板
 eli: 结果各位就跑去翻了人家高中的考勤表？
 zephyr: 喂！两个网段就差一位，域名还全挂在 aetheredu-cloud.net 底下，记混了很正常吧！！
 eli: 是吗。
-eli: 那昨晚是谁给我发语音，一边打嗝一边喊“把 99 改成 100 凑个整吉利”的？
+eli: 那昨晚是谁给我发语音，一边打嗝一边喊“把99改成100凑个整吉利”的？
 l6: ……？
-t0ast[async]: lol
+t0ast[async]: 笑死
 zephyr: 靠、靠北！你不是说你睡了吗！！
+eli: 是睡了
+eli: 但没聋
+l6[async]: 没少喝啊哥
 zephyr: 那只是功能性饮料！是我的魔爪伏特加特调！
 xor: 草生
 xor: [sticker:error_lol]
@@ -798,7 +816,7 @@ xp: 诶？！这、这真的是我在美术教室交的作业……
 xp: 怎么会出现在你们拉回来的文件里……？
 zephyr[async]: 卧槽真的假的，我随手抄错一个 IP 都能精准摸到咱们自己人的学校？！
 xp: 而且那个0.34的“LOW_ENGAGE”是什么意思…（小声
-t0ast[async]: 所以XP的高中也是 AetherEdu 的试点学校？
+t0ast[async]: 所以XP的高中也是AetherEdu的试点学校？
 eli: ……
 eli: 表头里有些字段不对劲
 zephyr: 啊？
@@ -813,9 +831,9 @@ zephyr: 啊？
     -> find_extra_attribute
 
 = find_extra_attribute
-t0ast: 哈，好家伙。专注度和 AI 助手使用情况都来了
+t0ast: 哈，好家伙。专注度和AI助手使用情况都来了
 zephyr[async]: 我去这岂不是上课低个头都要被记下来？
-xp: 我明明一直在画画，只是没开他们那个 AI 助手而已……
+xp: 我明明一直在画画，只是没开他们那个AI助手而已……
 zephyr: 他们在用这套系统监视学生？
 zephyr: 这tm是人能干出来的事？？
 l6[async]: 没有人类了（
@@ -824,18 +842,18 @@ zephyr[async]: 还有最右两列，insight_profile_id和sync_job_id是什么意
 t0ast: insight_profile_id，字面意思是“洞察档案ID”
 t0ast: 正常同步学校名单，有学号就够了
 xor[async]: 所以多挂一个档案编号，说明后台给每个人单独建了分析档案(°ロ°) !?
-t0ast: 而且它把现实教室里的考勤、专注度，和 AI 助手里的提问记录全绑进同一张表了
-xp: ……所以，我画画时没用那个 AI 助手，也被记录在这个档案里了吗？
+t0ast: 而且它把现实教室里的考勤、专注度，和AI助手里的提问记录全绑进同一张表了
+xp: ……所以，我画画时没用那个AI助手，也被记录在这个档案里了吗？
 xor: 吓哭了(；´д｀)ゞ
 l6: 最后一列 sync_job_id 全都是同一个值：EDU_INSIGHT_PILOT_B04
 zephyr: 靠，所以这份名单还是某个同步任务的下游输入
 t0ast: 那数据都被送到哪了？
-zephyr[async]: 又是 insight 又是 pilot 的……听着像 AetherCorp 内部哪个试点项目？
+zephyr[async]: 又是 insight 又是 pilot 的……听着像AetherCorp内部哪个试点项目？
 eli: ……
 eli: 是 AetherEdu Student Insight Program。
 eli: 对外宣传是“辅助教师了解学情、优化教学资源”
 t0ast: 哈，又是熟悉的公关话术。那对内呢？
-eli: ……分成两条线，一条搞课堂行为分析，一条推 AI 学习助手。但底层共享同一套学生档案。
+eli: ……分成两条线，一条搞课堂行为分析，一条推AI学习助手。但底层共享同一套学生档案。
 eli: 不过他们以前可不会把这种学校端同步表直接挂在外面
 l6: 所以你觉得，前几天网上漏出来的课堂截图和考勤表，就是这套系统流出去的？
 eli: 八九不离十。但光凭一张 CSV，AetherCorp 照样可以甩锅说是“测试占位符”或“学校配置失误”。
@@ -882,7 +900,7 @@ xor: [sticker:error_anger]
 xor: 什么叫“不启用 AI 模块就把基础检索降级为手动模式”啊！这不是拿学校的正常教学当人质吗？！
 zephyr: 妈的，真给我看恶心了
 zephyr: 把这两份文件直接打包甩公网上得了
-zephyr: 我倒要看看明天早上 AetherCorp 的公关还怎么洗！
+zephyr: 我倒要看看明天早上AetherCorp的公关还怎么洗！
 t0ast: 冷静点，Zephyr
 t0ast: 现在放出去，你猜他们公关会怎么说？
 t0ast: “这只是单个灰度试点节点的过期评估草稿，尚未正式实装。”
@@ -897,7 +915,7 @@ l6: 得查清楚：他们到底在多少所学校部署了这套东西？那些�
 zephyr: onp，真歪打正着摸到大的了啊
 xp: ……谢谢你们
 xp: 刚才看到自己被标低分的时候还觉得挺丢人的，现在想想……有点庆幸是你们先发现了它QAQ
-xor: XP酱别怕！咱们 DH 可是专门治这种装模作样的破公司的！( •̀ ω •́ )✧
+xor: XP酱别怕！咱们DH可是专门治这种装模作样的破公司的！( •̀ ω •́ )✧
 eli: 行了，时间不早了，今天先到这儿
 eli: {player_name}——第一天能自己把那份文档翻出来，干得还算像样
 zephyr: 哟，少爷难得夸人啊！

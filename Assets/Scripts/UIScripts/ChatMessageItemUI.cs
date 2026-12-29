@@ -93,6 +93,11 @@ public class ChatMessageItemUI : MonoBehaviour
 
     public void Setup(CharacterProfileSO profile, string timestamp, string content, bool isGroupedWithPrevious)
     {
+        // 在 ChatMessageItemUI.Setup(...) 最开头加上：
+        if (txtMessageBody != null) txtMessageBody.gameObject.SetActive(true);
+        if (imgSticker != null) imgSticker.gameObject.SetActive(false);
+        if (codeBlockRoot != null) codeBlockRoot.SetActive(false);
+
         if (txtMessageBody != null)
             txtMessageBody.text = FormatMentions(content, characterDatabase);
 
@@ -117,7 +122,7 @@ public class ChatMessageItemUI : MonoBehaviour
 
         if (showHeader && profile != null)
         {
-            if (imgAvatar != null && profile.avatarSprite != null)
+            if (imgAvatar != null)
                 imgAvatar.sprite = profile.avatarSprite;
 
             if (imgAvatarShadow != null)
@@ -434,5 +439,10 @@ public class ChatMessageItemUI : MonoBehaviour
         }
 
         return result;
+    }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
     }
 }

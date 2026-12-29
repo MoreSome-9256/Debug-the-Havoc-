@@ -71,10 +71,16 @@ public class LuaEditorEnhancer : MonoBehaviour
         if (addedChar == '\t')
             return '\0';
 
-        // 1. 跳过闭合符：光标右边刚好就是同一个闭合符（如在 "|" 里再敲 "）
+        // 关键修复：粘贴 (Ctrl+V / Cmd+V) 时，跳过自动补全和闭合符跳过逻辑
+        bool isPasting = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl) ||
+                         Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand) ||
+                         Input.inputString.Length != 1;
+        if (isPasting)
+            return addedChar;
+
+        // 1. 跳过闭合符
         if (ClosingChars.Contains(addedChar) && charIndex < text.Length && text[charIndex] == addedChar)
         {
-            // 对称引号在左边不是反斜杠时跳过；右括号直接跳过
             if (addedChar != '"' && addedChar != '\'' || charIndex == 0 || text[charIndex - 1] != '\\')
             {
                 _pendingSkipClosing = true;
@@ -82,10 +88,9 @@ public class LuaEditorEnhancer : MonoBehaviour
             }
         }
 
-        // 2. 自动补全：输入左括号或引号时，标记下一帧在光标右侧补全闭合符
+        // 2. 自动补全
         if (AutoPairs.TryGetValue(addedChar, out char closeChar))
         {
-            // 若是引号且前一个是反斜杠，则当作转义字符，不补全
             if ((addedChar == '"' || addedChar == '\'') && charIndex > 0 && text[charIndex - 1] == '\\')
                 return addedChar;
 
