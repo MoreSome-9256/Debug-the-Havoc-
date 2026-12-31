@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using TMPro;
@@ -7,6 +8,10 @@ public class LuaSyntaxHighlighter : MonoBehaviour
     [Header("引用")]
     [SerializeField] private TMP_InputField codeInputField;
     [SerializeField] private TMP_Text highlightOverlay;
+
+    [Header("性能保护")]
+    [SerializeField] private int maxHighlightLength = 4000;   // 超过 4000 字符放弃高亮，防卡死
+    [SerializeField] private float debounceSeconds = 0.05f;   // 防抖延迟
 
     [Header("IDE 配色（赛博/黑客风）")]
     [SerializeField] private string keywordColor = "#FF9E44";  // 橙色：local, function, if, end, return...
@@ -27,6 +32,8 @@ public class LuaSyntaxHighlighter : MonoBehaviour
         RegexOptions.Compiled
     );
 
+    private Coroutine _highlightCoroutine;
+
     private void Awake()
     {
         if (codeInputField != null)
@@ -39,7 +46,7 @@ public class LuaSyntaxHighlighter : MonoBehaviour
                 codeInputField.textComponent.color = new Color(c.r, c.g, c.b, 0f);
             }
 
-            codeInputField.onValueChanged.AddListener(UpdateHighlight);
+            codeInputField.onValueChanged.AddListener(RequestHighlight);
         }
 
         if (highlightOverlay != null)
@@ -55,6 +62,27 @@ public class LuaSyntaxHighlighter : MonoBehaviour
             UpdateHighlight(codeInputField.text);
     }
 
+    private void OnDestroy()
+    {
+        if (codeInputField != null)
+            codeInputField.onValueChanged.RemoveListener(RequestHighlight);
+    }
+
+    private void RequestHighlight(string rawCode)
+    {
+        if (_highlightCoroutine != null)
+            StopCoroutine(_highlightCoroutine);
+
+        _highlightCoroutine = StartCoroutine(DelayedHighlight(rawCode));
+    }
+
+    private IEnumerator DelayedHighlight(string rawCode)
+    {
+        yield return new WaitForSecondsRealtime(debounceSeconds);
+        UpdateHighlight(rawCode);
+        _highlightCoroutine = null;
+    }
+
     public void UpdateHighlight(string rawCode)
     {
         if (highlightOverlay == null) return;
@@ -67,6 +95,13 @@ public class LuaSyntaxHighlighter : MonoBehaviour
 
         // 先转义 TMP 的尖括号，防止玩家写了 "<" 或 ">" 被当成富文本标签吃掉
         string escaped = rawCode.Replace("<", "<noparse><</noparse>");
+
+        // 长度熔断：超过上限直接显示纯文本，避免正则 + 大量富文本标签卡死主线程
+        if (rawCode.Length > maxHighlightLength)
+        {
+            highlightOverlay.text = escaped;
+            return;
+        }
 
         string highlighted = TokenRegex.Replace(escaped, match =>
         {

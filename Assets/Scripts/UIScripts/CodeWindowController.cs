@@ -56,6 +56,7 @@ public class CodeWindowController : DraggableWindow
 
     private RectTransform _targetLeftTab;
     private RectTransform _targetRightTab;
+    private bool _isCodeLayoutDirty = false;
 
     protected override void Awake()
     {
@@ -66,7 +67,7 @@ public class CodeWindowController : DraggableWindow
         if (inputCodeEditor != null)
         {
             inputCodeEditor.richText = false;
-            inputCodeEditor.onValueChanged.AddListener(_ => RebuildCodeScrollLayout());
+            inputCodeEditor.onValueChanged.AddListener(_ => _isCodeLayoutDirty = true);
         }
 
         SwitchLeftTab(showInfo: true, immediate: true);
@@ -205,6 +206,12 @@ public class CodeWindowController : DraggableWindow
 
     private void LateUpdate()
     {
+        if (_isCodeLayoutDirty)
+        {
+            _isCodeLayoutDirty = false;
+            RebuildCodeScrollLayout();
+        }
+
         SyncCursorPosition(leftActiveCursor, _targetLeftTab, immediate: false);
         SyncCursorPosition(rightActiveCursor, _targetRightTab, immediate: false);
     }
