@@ -214,6 +214,11 @@ public class InkDialogueDriver : MonoBehaviour
                 _isWaitingForLuaTask = true; // 暂停对话流，等玩家关窗口
                 SaveInkSnapshot();
             }
+            else if (eventId.StartsWith("start_video_call:"))
+            {
+                _isWaitingForLuaTask = true; // 暂停对话流，等视频通话结束再决定是否继续
+                _pendingEventsAfterLine.Enqueue(eventId); // 等当前这句台词发进私聊后再弹待接听窗口
+            }
             else
             {
                 OnGameEventTriggered?.Invoke(eventId);
